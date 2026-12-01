@@ -16,10 +16,10 @@ export interface INpdApproverMailActionPanelProps {
 }
 
 function getPrompt(action: NpdWorkflowAction): string {
-  if (action === "Approve") {
+  if (action === Config.ActionLabels.Approve) {
     return "Are you sure, you want to Approve?";
   }
-  if (action === "Reject") {
+  if (action === Config.ActionLabels.Reject) {
     return "Are you sure, you want to Reject?";
   }
   return "Are you sure, you want to Re-work?";

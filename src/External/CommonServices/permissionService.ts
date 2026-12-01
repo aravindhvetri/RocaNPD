@@ -17,14 +17,15 @@ import type {
 import {
   getFirstPendingApproverRole,
   getRejectedApproverRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
   workflowRoleIncludesEmail,
 } from "./npdWorkflowJsonService";
 import { normalizeEmail } from "./personFieldUtils";
+import { isVhMarketingManagerRoleTitle } from "./vhMarketingManagerRole";
 
 const {
   Initiator,
-  VerticalHead,
+  VhMarketingManager,
   MisCoordinator,
   Consultant,
   Admin,
@@ -53,10 +54,10 @@ const ACTION_ROLES: Record<PermissionAction, UserRole[]> = {
   "npd.create": [Initiator],
   "npd.submit": [Initiator],
   "npd.editDraft": [Initiator],
-  "npd.approve": [VerticalHead, MisCoordinator],
-  "npd.rework": [VerticalHead, MisCoordinator],
-  "npd.reject": [VerticalHead, MisCoordinator],
-  "npd.editItemDetailsPending": [VerticalHead, MisCoordinator],
+  "npd.approve": [VhMarketingManager, MisCoordinator],
+  "npd.rework": [VhMarketingManager, MisCoordinator],
+  "npd.reject": [VhMarketingManager, MisCoordinator],
+  "npd.editItemDetailsPending": [VhMarketingManager, MisCoordinator],
   "npd.configureSap": [MisCoordinator],
   "npd.postToSap": [MisCoordinator],
   "mg.create": [Initiator],
@@ -66,7 +67,7 @@ const ACTION_ROLES: Record<PermissionAction, UserRole[]> = {
   "mg.rework": [Consultant],
   "mg.reject": [Consultant],
   "admin.manageMasters": [Admin],
-  "reports.view": [Initiator, VerticalHead, MisCoordinator, Consultant, Admin],
+  "reports.view": [Initiator, VhMarketingManager, MisCoordinator, Consultant, Admin],
 };
 
 /**
@@ -75,9 +76,9 @@ const ACTION_ROLES: Record<PermissionAction, UserRole[]> = {
  */
 export const NAV_ITEM_ALLOWED_ROLES: Record<string, UserRole[]> = {
   "npd-new": [Initiator],
-  "npd-all": [Initiator, VerticalHead, MisCoordinator, Admin],
-  "npd-pending": [Initiator, VerticalHead, MisCoordinator],
-  "npd-approved": [Initiator, VerticalHead, MisCoordinator],
+  "npd-all": [Initiator, VhMarketingManager, MisCoordinator, Admin],
+  "npd-pending": [Initiator, VhMarketingManager, MisCoordinator],
+  "npd-approved": [Initiator, VhMarketingManager, MisCoordinator],
   "npd-draft": [Initiator],
   "mg-new": [Initiator],
   "mg-all": [Initiator, Consultant, Admin],
@@ -89,11 +90,11 @@ export const NAV_ITEM_ALLOWED_ROLES: Record<string, UserRole[]> = {
   "admin-lookup": [Admin],
   "admin-workflow": [Admin],
   "admin-brand": [Admin],
-  reports: [Initiator, VerticalHead, MisCoordinator, Consultant, Admin],
+  reports: [Initiator, VhMarketingManager, MisCoordinator, Consultant, Admin],
 };
 
 const ROUTE_ALLOWED_ROLES: Record<string, UserRole[]> = {
-  [Config.Routes.NpdNew]: [Initiator, VerticalHead, MisCoordinator, Admin],
+  [Config.Routes.NpdNew]: [Initiator, VhMarketingManager, MisCoordinator, Admin],
   [Config.Routes.NpdAll]: NAV_ITEM_ALLOWED_ROLES["npd-all"],
   [Config.Routes.NpdPending]: NAV_ITEM_ALLOWED_ROLES["npd-pending"],
   [Config.Routes.NpdApproved]: NAV_ITEM_ALLOWED_ROLES["npd-approved"],
@@ -111,7 +112,7 @@ const ROUTE_ALLOWED_ROLES: Record<string, UserRole[]> = {
   [Config.Routes.Reports]: NAV_ITEM_ALLOWED_ROLES.reports,
   [Config.Routes.Unauthorized]: [
     Initiator,
-    VerticalHead,
+    VhMarketingManager,
     MisCoordinator,
     Consultant,
     Admin,
@@ -230,7 +231,7 @@ function roleGrantsAccess(
     }
     if (
       role === Initiator ||
-      role === VerticalHead ||
+      role === VhMarketingManager ||
       role === MisCoordinator
     ) {
       return hasSystemRole(
@@ -268,14 +269,13 @@ export function parseViewAsRole(
     return undefined;
   }
 
-  // Legacy ?as=Vertical%20Head deep links → VH-Marketing Manager.
-  if (trimmed.toLowerCase() === "vertical head") {
-    return VerticalHead;
+  if (isVhMarketingManagerRoleTitle(trimmed)) {
+    return VhMarketingManager;
   }
 
   const roles: UserRole[] = [
     Initiator,
-    VerticalHead,
+    VhMarketingManager,
     MisCoordinator,
     Consultant,
     Admin,
@@ -480,10 +480,10 @@ export function getNpdViewScope(
     };
   }
 
-  if (role === VerticalHead) {
+  if (role === VhMarketingManager) {
     return {
       ownerOnly: false,
-      brandFilter: uniqueTitles(access.npdVerticalHeadBrands),
+      brandFilter: uniqueTitles(access.npdVhMarketingManagerBrands),
     };
   }
 
@@ -499,23 +499,23 @@ export function getNpdViewScope(
     Initiator,
     ApproverSystems.NewProductDevelopment,
   );
-  const isVerticalHead = hasSystemRole(
+  const isVhMarketingManager = hasSystemRole(
     access,
-    VerticalHead,
+    VhMarketingManager,
     ApproverSystems.NewProductDevelopment,
   );
 
-  if (isInitiator && !isVerticalHead) {
+  if (isInitiator && !isVhMarketingManager) {
     return {
       ownerOnly: true,
       brandFilter: uniqueTitles(access.npdInitiatorBrands),
     };
   }
 
-  if (isVerticalHead) {
+  if (isVhMarketingManager) {
     return {
       ownerOnly: false,
-      brandFilter: uniqueTitles(access.npdVerticalHeadBrands),
+      brandFilter: uniqueTitles(access.npdVhMarketingManagerBrands),
     };
   }
 
@@ -565,14 +565,14 @@ export function canViewRequest(
   const role = parseViewAsRole(viewRole ?? undefined);
   const statusLower = (request.status || "").trim().toLowerCase();
   const isDraftStatus =
-    statusLower === Config.RequestStatus.Draft.toLowerCase();
+    statusLower === Config.Status.Draft.toLowerCase();
   const isReworkStatus =
-    statusLower === Config.RequestStatus.Rework.toLowerCase() ||
+    statusLower === Config.Status.Rework.toLowerCase() ||
     statusLower === "in rework";
 
   // Draft / Rework stay with the Initiator — never on VH / MIS lists.
   // Also hide blank Status / workflow-only Rework (Status field missing after action).
-  if (request.module === "npd" && (role === VerticalHead || role === MisCoordinator)) {
+  if (request.module === "npd" && (role === VhMarketingManager || role === MisCoordinator)) {
     if (isDraftStatus || isReworkStatus) {
       return false;
     }
@@ -626,8 +626,8 @@ export function canViewRequest(
   if (request.module === "mg" && role === Consultant) {
     const status = (request.status || "").trim().toLowerCase();
     const isHistorical =
-      status === Config.MaterialGroupStatus.Completed.toLowerCase() ||
-      status === Config.MaterialGroupStatus.Rejected.toLowerCase();
+      status === Config.Status.Completed.toLowerCase() ||
+      status === Config.Status.Rejected.toLowerCase();
     if (isHistorical) {
       const login = normalizeEmail(currentUserEmail);
       if (!login) {
@@ -670,13 +670,13 @@ export function canActOnPendingNpdStep(
     return false;
   }
 
-  if (isVerticalHeadWorkflowRole(role)) {
+  if (isVhMarketingManagerWorkflowRole(role)) {
     return (
       hasSystemRole(
         access,
-        VerticalHead,
+        VhMarketingManager,
         ApproverSystems.NewProductDevelopment,
-      ) && brandInList(brand, access.npdVerticalHeadBrands)
+      ) && brandInList(brand, access.npdVhMarketingManagerBrands)
     );
   }
 
@@ -756,18 +756,18 @@ export function canActOnNpdBrand(
     action === "npd.rework" ||
     action === "npd.reject"
   ) {
-    const asVerticalHead =
+    const asVhMarketingManager =
       hasSystemRole(
         access,
-        VerticalHead,
+        VhMarketingManager,
         ApproverSystems.NewProductDevelopment,
-      ) && brandInList(brand, access.npdVerticalHeadBrands);
+      ) && brandInList(brand, access.npdVhMarketingManagerBrands);
     const asMisCoordinator = hasSystemRole(
       access,
       MisCoordinator,
       ApproverSystems.NewProductDevelopment,
     );
-    return asVerticalHead || asMisCoordinator;
+    return asVhMarketingManager || asMisCoordinator;
   }
 
   if (
@@ -815,8 +815,8 @@ function uniqueTitles(values: string[]): string[] {
 function resolveNpdListStageRole(
   access: IResolvedUserAccess,
   viewRole: UserRole | null | undefined,
-): typeof VerticalHead | typeof MisCoordinator | "" {
-  if (viewRole === VerticalHead || viewRole === MisCoordinator) {
+): typeof VhMarketingManager | typeof MisCoordinator | "" {
+  if (viewRole === VhMarketingManager || viewRole === MisCoordinator) {
     return viewRole;
   }
   if (viewRole) {
@@ -830,20 +830,20 @@ function resolveNpdListStageRole(
   );
   const isVh = hasSystemRole(
     access,
-    VerticalHead,
+    VhMarketingManager,
     ApproverSystems.NewProductDevelopment,
   );
   if (isMis && !isVh) {
     return MisCoordinator;
   }
   if (isVh && !isMis) {
-    return VerticalHead;
+    return VhMarketingManager;
   }
   return "";
 }
 
 function isNpdStageVisibleToApprover(
-  stageRole: typeof VerticalHead | typeof MisCoordinator,
+  stageRole: typeof VhMarketingManager | typeof MisCoordinator,
   request: IRequestAccessInput,
 ): boolean {
   const steps = request.workflowSteps ?? [];
@@ -851,12 +851,12 @@ function isNpdStageVisibleToApprover(
   const pendingRole = getFirstPendingApproverRole(steps).trim();
   const rejectedRole = getRejectedApproverRole(steps).trim().toLowerCase();
   const mis = MisCoordinator.toLowerCase();
-  const isPending = status === Config.RequestStatus.Pending.toLowerCase();
-  const isRejected = status === Config.RequestStatus.Rejected.toLowerCase();
+  const isPending = status === Config.Status.Pending.toLowerCase();
+  const isRejected = status === Config.Status.Rejected.toLowerCase();
 
   if (stageRole === MisCoordinator) {
     // Still with VH-Marketing Manager, or rejected by that role — not MIS yet.
-    if (isPending && isVerticalHeadWorkflowRole(pendingRole)) {
+    if (isPending && isVhMarketingManagerWorkflowRole(pendingRole)) {
       return false;
     }
     if (isRejected && rejectedRole !== mis) {

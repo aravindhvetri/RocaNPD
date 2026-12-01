@@ -110,7 +110,7 @@ Defines the approval stage sequence.
 
 | Field | Type | Notes |
 |---|---|---|
-| Workflow Flow | Ordered list of Role stages | Currently: **Initiator → Vertical Head → MIS Coordinator** |
+| Workflow Flow | Ordered list of Role stages | Currently: **Initiator → VH-Marketing Manager → MIS Coordinator** |
 
 Edited via a single "Configure Workflow" modal (not a per-row create form) — likely one active flow record (or one per request type — to confirm).
 
@@ -215,7 +215,7 @@ Form: `Select All` / `Clear All` masters, per-master `+ Add Row` (multiple entri
 
 - **Admin role** → Administration section (Material Master, Lookup Type, Lookup, Workflow Configuration, Brand Material Extension) + Analytics & Reports. Plant Master, Role, and Approver Configuration are **not** in this app — data is read from the ROCA site.
 - **Initiator role** → only NPD Request and New Material Group sections; no Administration or Reports.
-- Additional workflow roles referenced (Vertical Head, MIS Coordinator, Consultant) act as **approval-stage actors**, not necessarily nav roles — resolved via ROCA `ApproversMaster` / `RoleMaster`.
+- Additional workflow roles referenced (VH-Marketing Manager, MIS Coordinator, Consultant) act as **approval-stage actors**, not necessarily nav roles — resolved via ROCA `ApproversMaster` / `RoleMaster`.
 
 **Admin detection pattern:**
 1. Get current user via `sp.web.currentUser` (PnPjs).
@@ -243,7 +243,7 @@ Material Group Request ──1:N──► Material Group Request Item (per selec
 - [x] Plant Master, Role, and Approver Configuration are **ROCA site** lists — no NPD admin screens or local lists
 - [ ] Exact SharePoint internal field names vs. display labels used above
 - [ ] Whether Workflow Configuration is one global flow or configurable per Brand / request type
-- [ ] How Vertical Head / MIS Coordinator / Consultant map to real approver users (per Brand? global?)
+- [ ] How VH-Marketing Manager / MIS Coordinator / Consultant map to real approver users (per Brand? global?)
 - [ ] Full Status choice sets for NPD Request and Material Group Request (Draft, Pending, Approved, In ReWork, Submitted, Completed, Rejected?)
 - [ ] Request ID generation logic (`NPD-YYYY-####` — sequential per year? per brand?)
 - [ ] Whether "Min Qty/Box Qty" is one combined field or two separate fields

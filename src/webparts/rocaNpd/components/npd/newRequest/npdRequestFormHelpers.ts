@@ -2,7 +2,7 @@ import {
   ApproverSystems,
   Config,
   NpdFormFrom,
-  RequestStatus,
+  Status,
 } from "../../../../../External/CommonServices/Config";
 import type {
   INpdItemDetailRecord,
@@ -23,7 +23,7 @@ import { getNpdRequestOwnerEmail } from "../../../../../External/CommonServices/
 import {
   getFirstPendingApproverRole,
   isMisCoordinatorWorkflowRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
   userCanActOnPendingWorkflow,
 } from "../../../../../External/CommonServices/npdWorkflowJsonService";
 import {
@@ -41,7 +41,7 @@ export function parseEditId(value: string | null): number {
 export function parseNpdWorkflowAction(
   value: string | null,
 ): NpdWorkflowAction | null {
-  if (value === "Approve" || value === "Reject" || value === "Rework") {
+  if (value === Config.ActionLabels.Approve || value === Config.ActionLabels.Reject || value === Config.ActionLabels.Rework) {
     return value;
   }
   return null;
@@ -109,8 +109,8 @@ function resolveAllowedNpdReturnRoute(path?: string | null): string | null {
 export function isDraftOrReworkStatus(status: string | null): boolean {
   const normalized = (status ?? "").trim().toLowerCase();
   return (
-    normalized === RequestStatus.Draft.toLowerCase() ||
-    normalized === RequestStatus.Rework.toLowerCase() ||
+    normalized === Status.Draft.toLowerCase() ||
+    normalized === Status.Rework.toLowerCase() ||
     normalized === "in rework"
   );
 }
@@ -234,7 +234,7 @@ export function canEditNpdListRow(
     );
   }
 
-  if (row.Status.trim().toLowerCase() !== RequestStatus.Pending.toLowerCase()) {
+  if (row.Status.trim().toLowerCase() !== Status.Pending.toLowerCase()) {
     return false;
   }
 
@@ -254,8 +254,8 @@ export function canEditNpdListRow(
     return false;
   }
 
-  if (viewRole === Config.Roles.VerticalHead) {
-    return isVerticalHeadWorkflowRole(pendingRole);
+  if (viewRole === Config.Roles.VhMarketingManager) {
+    return isVhMarketingManagerWorkflowRole(pendingRole);
   }
 
   if (viewRole === Config.Roles.MisCoordinator) {
@@ -303,8 +303,8 @@ export function resolveNpdFooterMode(params: {
     return "read-only";
   }
 
-  if (isVerticalHeadWorkflowRole(params.pendingRole)) {
-    return "vertical-head-pending";
+  if (isVhMarketingManagerWorkflowRole(params.pendingRole)) {
+    return "vh-marketing-manager-pending";
   }
 
   if (isMisCoordinatorWorkflowRole(params.pendingRole)) {
@@ -327,13 +327,13 @@ export function canEditNpdItemDetails(params: {
   // step is pending (same grid add/edit UX; persist rules differ by action).
   if (
     params.footerMode !== "mis-pending" &&
-    params.footerMode !== "vertical-head-pending"
+    params.footerMode !== "vh-marketing-manager-pending"
   ) {
     return false;
   }
 
   return (
-    isVerticalHeadWorkflowRole(params.pendingRole) ||
+    isVhMarketingManagerWorkflowRole(params.pendingRole) ||
     isMisCoordinatorWorkflowRole(params.pendingRole) ||
     hasPermission(params.assignedRoles, "npd.editItemDetailsPending")
   );
@@ -343,14 +343,14 @@ export function canEditNpdItemDetails(params: {
  * Other Details visibility:
  * - After Approved/Completed: all modules (Initiator, VH, MIS).
  * - Before that: only the MIS Coordinator module (`?as=MIS Coordinator`), never VH/Initiator.
- * Dual-role users must not see Other Details while browsing as Vertical Head.
+ * Dual-role users must not see Other Details while browsing as VH-Marketing Manager.
  */
 export function shouldShowNpdOtherDetails(params: {
   hasRequest: boolean;
   isRequestApproved: boolean;
   viewAs?: string | null;
   isMisCoordinator: boolean;
-  isVerticalHead: boolean;
+  isVhMarketingManager: boolean;
   hasReachedMis: boolean;
   footerMode: NpdRequestFooterMode;
 }): boolean {
@@ -376,7 +376,7 @@ export function shouldShowNpdOtherDetails(params: {
     return true;
   }
 
-  return params.isMisCoordinator && !params.isVerticalHead;
+  return params.isMisCoordinator && !params.isVhMarketingManager;
 }
 
 export function resolveNpdFormCancelRoute(
@@ -409,10 +409,10 @@ export interface INpdSubmitProgress {
 }
 
 export function defaultEmailActionComments(action: NpdWorkflowAction): string {
-  if (action === "Approve") {
-    return "Approved";
+  if (action === Config.ActionLabels.Approve) {
+    return Config.Status.Approved;
   }
-  if (action === "Reject") {
+  if (action === Config.ActionLabels.Reject) {
     return "Rejected from email";
   }
   return "Rework requested from email";
@@ -421,5 +421,5 @@ export function defaultEmailActionComments(action: NpdWorkflowAction): string {
 export function workflowActionRequiresComments(
   action: NpdWorkflowAction,
 ): boolean {
-  return action === "Rework" || action === "Reject" || action === "Approve";
+  return action === Config.ActionLabels.Rework || action === Config.ActionLabels.Reject || action === Config.ActionLabels.Approve;
 }

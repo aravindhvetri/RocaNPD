@@ -44,8 +44,8 @@ export const NpdMaterialTypes = {
 } as const;
 
 /**
- * True for Own Manufacture Products, including older NPD_Request rows that
- * still store the previous label "Finished Products".
+ * True for Own Manufacture Products, including the singular label and older
+ * NPD_Request material-type values that mean the same thing.
  */
 export function isOwnManufactureProductsMaterialType(
   materialType: string | null | undefined,
@@ -57,13 +57,13 @@ export function isOwnManufactureProductsMaterialType(
   return (
     normalized === NpdMaterialTypes.OwnManufactureProducts.toLowerCase() ||
     normalized === "own manufacture product" ||
-    normalized === "finished products" ||
-    normalized === "finished product"
+    normalized === "own manufactured products" ||
+    normalized === "own manufactured product"
   );
 }
 
 /**
- * Maps older "Finished Products" values to Own Manufacture Products for UI
+ * Maps older own-manufacture labels to Own Manufacture Products for UI
  * and subsequent saves.
  */
 export function normalizeNpdMaterialTypeLabel(
@@ -98,7 +98,7 @@ export const NpdMisPlantCodes = {
 
 /** MIS Other Details — Valuation Class display values (saved to NPD_Request). */
 export const NpdValuationClasses = {
-  FinishedProduct: "6000",
+  OwnManufactureProducts: "6000",
   TradedDomestic: "5000",
   TradedImported: "5100",
 } as const;
@@ -148,28 +148,27 @@ export const WorkflowNpdExcludedNextRoles = [
   WorkflowDefaults.MgNextRole,
 ] as const;
 
-export const RequestStatus = {
+/** Shared request and material-group status values. */
+export const Status = {
   Draft: "Draft",
   Pending: "Pending",
   Approved: "Approved",
   Rework: "Rework",
   Rejected: "Rejected",
   Completed: "Completed",
-} as const;
-
-export const MaterialGroupStatus = {
-  Draft: "Draft",
-  Pending: "Pending",
-  Completed: "Completed",
-  Rework: "Rework",
-  Rejected: "Rejected",
 } as const;
 
 export const WorkflowStepStatus = {
-  Pending: "Pending",
-  Approved: "Approved",
-  Rework: "Rework",
-  Rejected: "Rejected",
+  Pending: Status.Pending,
+  Approved: Status.Approved,
+  Rework: Status.Rework,
+  Rejected: Status.Rejected,
+} as const;
+
+/** Audit-log action values stored on Material Group requests. */
+export const AuditActions = {
+  Initiated: "Initiated",
+  Resubmit: "Resubmit",
 } as const;
 
 export const LibraryNames = {
@@ -372,7 +371,6 @@ export const FieldNames = {
     MaterialGroupConfig: "MaterialGroupConfig",
     MaterialGroupConfigId: "MaterialGroupConfigId",
     RequestsJSON: "RequestsJSON",
-    GUID: "GUID",
     Status: "Status",
     Initiator: "Initiator",
     InitiatorId: "InitiatorId",
@@ -513,6 +511,8 @@ export const FieldLabels = {
   AllStatuses: "All Statuses",
   AllBrands: "All Brands",
   InRework: "Rework",
+  InReworkCard: "In Rework",
+  InReworkOrDrafts: "In Rework / Drafts",
   Export: "Export",
   RocaGlobalCode: "CMA / Global code",
   MaterialCode: "Material Code",
@@ -628,9 +628,9 @@ export const Config = {
   WorkflowSystems,
   WorkflowDefaults,
   WorkflowNpdExcludedNextRoles,
-  RequestStatus,
-  MaterialGroupStatus,
+  Status,
   WorkflowStepStatus,
+  AuditActions,
   ApproverSystems,
   NpdApproverSystems,
   SharePointGroups,
@@ -648,7 +648,7 @@ export const Config = {
 
   Roles: {
     Initiator: "Initiator",
-    VerticalHead: "VH-Marketing Manager",
+    VhMarketingManager: "VH-Marketing Manager",
     MisCoordinator: "MIS Coordinator",
     Consultant: "Consultant",
     Admin: "Admin",

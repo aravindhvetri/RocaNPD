@@ -19,7 +19,7 @@ Short summary on functionality and used technologies.
 
 ## Prerequisites
 
-> Any special pre-requisites?
+- Node.js `>=22.14.0 <23.0.0` (see `package.json` `engines.node`)
 
 ## Solution
 

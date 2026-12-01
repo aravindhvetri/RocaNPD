@@ -1,4 +1,5 @@
 import * as React from "react";
+import { FieldLabels } from "../../../../../External/CommonServices/Config";
 import styles from "./NpdRequestList.module.scss";
 
 export interface INpdRequestSummaryCounts {
@@ -10,13 +11,13 @@ export interface INpdRequestSummaryCounts {
 
 export interface INpdRequestSummaryCardsProps {
   counts: INpdRequestSummaryCounts;
-  /** Admin All Requests uses "In Rework"; Initiator keeps "In Rework / Drafts". */
+  /** Admin All Requests uses FieldLabels.InReworkCard; Initiator keeps InReworkOrDrafts. */
   reworkCardLabel?: string;
 }
 
 const NpdRequestSummaryCards: React.FC<INpdRequestSummaryCardsProps> = ({
   counts,
-  reworkCardLabel = "In Rework / Drafts",
+  reworkCardLabel = FieldLabels.InReworkOrDrafts,
 }) => (
   <div className={styles.cards}>
     <article className={`${styles.card} ${styles.cardTotal}`}>

@@ -1,9 +1,9 @@
-import { Config, RequestStatus, WorkflowStepStatus } from "./Config";
+import { Config, Status, WorkflowStepStatus } from "./Config";
 import type { INpdWorkflowStepJson } from "./Interface";
 import {
   getFirstPendingApproverRole,
   isInitiatorWorkflowRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
 } from "./npdWorkflowJsonService";
 import { normalizeEmail } from "./personFieldUtils";
 import SPServices from "./SPServices";
@@ -48,9 +48,9 @@ export function buildNpdWorkflowStatusViewRows(params: {
   const authorEmail = normalizeEmail(params.authorEmail);
   const authorTitle = params.authorTitle.trim();
   const requestStatus = params.requestStatus.trim().toLowerCase();
-  const isDraft = requestStatus === RequestStatus.Draft.toLowerCase();
+  const isDraft = requestStatus === Status.Draft.toLowerCase();
   const isRework =
-    requestStatus === RequestStatus.Rework.toLowerCase() ||
+    requestStatus === Status.Rework.toLowerCase() ||
     requestStatus === "in rework";
   const pendingRole = getFirstPendingApproverRole(params.steps);
 
@@ -126,14 +126,14 @@ export function resolveNpdWorkflowDisplayName(
   return formatEmailLocalName(email);
 }
 
-/** Display-only: map legacy Vertical Head to VH-Marketing Manager. */
+/** Show VH-Marketing Manager for this workflow role. */
 function formatWorkflowStatusRoleLabel(role: string): string {
   const trimmed = role.trim();
   if (!trimmed) {
     return "—";
   }
-  if (isVerticalHeadWorkflowRole(trimmed)) {
-    return Config.Roles.VerticalHead;
+  if (isVhMarketingManagerWorkflowRole(trimmed)) {
+    return Config.Roles.VhMarketingManager;
   }
   return trimmed;
 }
@@ -144,7 +144,7 @@ function resolveWorkflowStatusLabel(
   isDraft: boolean,
 ): string {
   if (isInitiator) {
-    return isDraft ? RequestStatus.Draft : Config.FieldLabels.Initiated;
+    return isDraft ? Status.Draft : Config.FieldLabels.Initiated;
   }
 
   const status = step.Status.trim();

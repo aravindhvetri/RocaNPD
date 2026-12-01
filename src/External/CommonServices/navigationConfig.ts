@@ -51,7 +51,7 @@ export interface INavSectionConfig {
 }
 
 const Initiator: NavViewRole = "Initiator";
-const VerticalHead: NavViewRole = "VH-Marketing Manager";
+const VhMarketingManager: NavViewRole = "VH-Marketing Manager";
 const MisCoordinator: NavViewRole = "MIS Coordinator";
 const Consultant: NavViewRole = "Consultant";
 const Admin: NavViewRole = "Admin";
@@ -87,67 +87,89 @@ function npdItems(
 ): INavItemConfig[] {
   const prefix = viewRoleSlug(viewRole);
   const items: INavItemConfig[] = [];
+  const keys = ["new", "all", "pending", "approved", "draft"] as const;
 
-  if (options.includeNew) {
-    items.push({
-      id: `${prefix}-npd-new`,
-      permissionKey: "npd-new",
-      label: "New NPD Request",
-      route: Routes.NpdNew,
-      icon: "pi pi-plus",
-      selectedBarTone: "gold",
-      isPrimaryAction: true,
-      viewRole,
-    });
-  }
-  if (options.includeAll !== false) {
-    items.push({
-      id: `${prefix}-npd-all`,
-      permissionKey: "npd-all",
-      label: "All Requests",
-      route: Routes.NpdAll,
-      icon: "pi pi-file",
-      iconTone: "default",
-      selectedBarTone: "sky",
-      viewRole,
-    });
-  }
-  if (options.includePending) {
-    items.push({
-      id: `${prefix}-npd-pending`,
-      permissionKey: "npd-pending",
-      label: "Pending Approval",
-      route: Routes.NpdPending,
-      icon: "pi pi-clock",
-      iconTone: "pending",
-      selectedBarTone: "amber",
-      viewRole,
-    });
-  }
-  if (options.includeApproved) {
-    items.push({
-      id: `${prefix}-npd-approved`,
-      permissionKey: "npd-approved",
-      label: "Approved Requests",
-      route: Routes.NpdApproved,
-      icon: "pi pi-check-circle",
-      iconTone: "approved",
-      selectedBarTone: "mint",
-      viewRole,
-    });
-  }
-  if (options.includeDraft) {
-    items.push({
-      id: `${prefix}-npd-draft`,
-      permissionKey: "npd-draft",
-      label: "Draft / Rework",
-      route: Routes.NpdDraftRework,
-      icon: "pi pi-exclamation-triangle",
-      iconTone: "draft",
-      selectedBarTone: "coral",
-      viewRole,
-    });
-  }
+  keys.forEach((key) => {
+    switch (key) {
+      case "new":
+        if (!options.includeNew) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-npd-new`,
+          permissionKey: "npd-new",
+          label: "New NPD Request",
+          route: Routes.NpdNew,
+          icon: "pi pi-plus",
+          selectedBarTone: "gold",
+          isPrimaryAction: true,
+          viewRole,
+        });
+        break;
+      case "all":
+        if (options.includeAll === false) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-npd-all`,
+          permissionKey: "npd-all",
+          label: "All Requests",
+          route: Routes.NpdAll,
+          icon: "pi pi-file",
+          iconTone: "default",
+          selectedBarTone: "sky",
+          viewRole,
+        });
+        break;
+      case "pending":
+        if (!options.includePending) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-npd-pending`,
+          permissionKey: "npd-pending",
+          label: "Pending Approval",
+          route: Routes.NpdPending,
+          icon: "pi pi-clock",
+          iconTone: "pending",
+          selectedBarTone: "amber",
+          viewRole,
+        });
+        break;
+      case "approved":
+        if (!options.includeApproved) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-npd-approved`,
+          permissionKey: "npd-approved",
+          label: "Approved Requests",
+          route: Routes.NpdApproved,
+          icon: "pi pi-check-circle",
+          iconTone: "approved",
+          selectedBarTone: "mint",
+          viewRole,
+        });
+        break;
+      case "draft":
+        if (!options.includeDraft) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-npd-draft`,
+          permissionKey: "npd-draft",
+          label: "Draft / Rework",
+          route: Routes.NpdDraftRework,
+          icon: "pi pi-exclamation-triangle",
+          iconTone: "draft",
+          selectedBarTone: "coral",
+          viewRole,
+        });
+        break;
+      default:
+        break;
+    }
+  });
 
   return items;
 }
@@ -164,67 +186,89 @@ function mgItems(
 ): INavItemConfig[] {
   const prefix = viewRoleSlug(viewRole);
   const items: INavItemConfig[] = [];
+  const keys = ["new", "all", "pending", "completed", "draft"] as const;
 
-  if (options.includeNew) {
-    items.push({
-      id: `${prefix}-mg-new`,
-      permissionKey: "mg-new",
-      label: "New Material Group",
-      route: Routes.MgNew,
-      icon: "pi pi-plus",
-      selectedBarTone: "teal",
-      isPrimaryAction: true,
-      viewRole,
-    });
-  }
-  if (options.includeAll !== false) {
-    items.push({
-      id: `${prefix}-mg-all`,
-      permissionKey: "mg-all",
-      label: "All Requests",
-      route: Routes.MgAll,
-      icon: "pi pi-file",
-      iconTone: "default",
-      selectedBarTone: "violet",
-      viewRole,
-    });
-  }
-  if (options.includePending) {
-    items.push({
-      id: `${prefix}-mg-pending`,
-      permissionKey: "mg-pending",
-      label: "Pending Request",
-      route: Routes.MgPending,
-      icon: "pi pi-clock",
-      iconTone: "pending",
-      selectedBarTone: "amber",
-      viewRole,
-    });
-  }
-  if (options.includeCompleted) {
-    items.push({
-      id: `${prefix}-mg-completed`,
-      permissionKey: "mg-completed",
-      label: "Completed Request",
-      route: Routes.MgCompleted,
-      icon: "pi pi-check-circle",
-      iconTone: "approved",
-      selectedBarTone: "lime",
-      viewRole,
-    });
-  }
-  if (options.includeDraft) {
-    items.push({
-      id: `${prefix}-mg-draft`,
-      permissionKey: "mg-draft",
-      label: "Draft / Rework",
-      route: Routes.MgDraftRework,
-      icon: "pi pi-exclamation-triangle",
-      iconTone: "draft",
-      selectedBarTone: "peach",
-      viewRole,
-    });
-  }
+  keys.forEach((key) => {
+    switch (key) {
+      case "new":
+        if (!options.includeNew) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-mg-new`,
+          permissionKey: "mg-new",
+          label: "New Material Group",
+          route: Routes.MgNew,
+          icon: "pi pi-plus",
+          selectedBarTone: "teal",
+          isPrimaryAction: true,
+          viewRole,
+        });
+        break;
+      case "all":
+        if (options.includeAll === false) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-mg-all`,
+          permissionKey: "mg-all",
+          label: "All Requests",
+          route: Routes.MgAll,
+          icon: "pi pi-file",
+          iconTone: "default",
+          selectedBarTone: "violet",
+          viewRole,
+        });
+        break;
+      case "pending":
+        if (!options.includePending) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-mg-pending`,
+          permissionKey: "mg-pending",
+          label: "Pending Request",
+          route: Routes.MgPending,
+          icon: "pi pi-clock",
+          iconTone: "pending",
+          selectedBarTone: "amber",
+          viewRole,
+        });
+        break;
+      case "completed":
+        if (!options.includeCompleted) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-mg-completed`,
+          permissionKey: "mg-completed",
+          label: "Completed Request",
+          route: Routes.MgCompleted,
+          icon: "pi pi-check-circle",
+          iconTone: "approved",
+          selectedBarTone: "lime",
+          viewRole,
+        });
+        break;
+      case "draft":
+        if (!options.includeDraft) {
+          break;
+        }
+        items.push({
+          id: `${prefix}-mg-draft`,
+          permissionKey: "mg-draft",
+          label: "Draft / Rework",
+          route: Routes.MgDraftRework,
+          icon: "pi pi-exclamation-triangle",
+          iconTone: "draft",
+          selectedBarTone: "peach",
+          viewRole,
+        });
+        break;
+      default:
+        break;
+    }
+  });
 
   return items;
 }
@@ -275,12 +319,12 @@ export const NAV_SECTIONS: INavSectionConfig[] = [
   },
   {
     id: "vh-npd",
-    roleGroup: VerticalHead,
+    roleGroup: VhMarketingManager,
     label: "NPD Requests",
     icon: "pi pi-file",
     sectionIconTone: "default",
-    viewRole: VerticalHead,
-    items: npdItems(VerticalHead, {
+    viewRole: VhMarketingManager,
+    items: npdItems(VhMarketingManager, {
       includeAll: true,
       includePending: true,
       includeApproved: true,

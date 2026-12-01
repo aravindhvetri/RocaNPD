@@ -1,6 +1,5 @@
 import { Config, NpdApproverSystems } from "./Config";
 import type { ISelectOption } from "./Interface";
-import { isDeletedYesFlag } from "./lookupFieldUtils";
 import { requireRocaMasterSiteUrl } from "./rocaSiteUrlResolver";
 import { getActiveRecordFilters } from "./softDelete";
 import SPServices from "./SPServices";
@@ -69,6 +68,11 @@ export async function fetchRocaNpdRoleOptions(
         FilterValue: NpdApproverSystems.NewProductDevelopment,
         Operator: "eq",
       },
+      {
+        FilterKey: "IsDelete",
+        FilterValue: "false",
+        Operator: "eq",
+      },
     ],
     Topcount: 5000,
   })) as Record<string, unknown>[];
@@ -81,7 +85,6 @@ export async function fetchRocaNpdRoleOptions(
   );
 
   return rows
-    .filter((row) => !isDeletedYesFlag(row.IsDelete ?? row.IsDeleted))
     .map(mapRoleOption)
     .filter((option): option is ISelectOption => option !== null)
     .filter(

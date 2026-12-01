@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { Config } from "../../External/CommonServices/Config";
 import type {
   IMaterialGroupAuditLogRow,
   IMaterialGroupConfigOption,
@@ -11,7 +12,6 @@ import {
   fetchGroupedMaterialGroupRequestsThunk,
   fetchMaterialGroupConfigsThunk,
   fetchMaterialGroupRequestByIdThunk,
-  fetchMaterialGroupRequestByGuidThunk,
   saveMaterialGroupDraftThunk,
   submitMaterialGroupRequestThunk,
 } from "../thunks/materialGroupThunks";
@@ -161,10 +161,8 @@ export const materialGroupSlice = createSlice({
       action: PayloadAction<IMaterialGroupHydratePayload>,
     ) => {
       const payload = action.payload;
-      state.currentId =
-        payload.id ?? (payload.guid ? Number(payload.guid) : null);
-      state.currentGuid =
-        payload.guid ?? (payload.id ? String(payload.id) : null);
+      state.currentId = payload.id ?? null;
+      state.currentGuid = payload.id ? String(payload.id) : null;
       state.currentRequestId = payload.requestId;
       state.currentStatus = payload.status;
       state.selectedConfigIds = payload.selectedConfigIds;
@@ -235,7 +233,7 @@ export const materialGroupSlice = createSlice({
       .addCase(saveMaterialGroupDraftThunk.fulfilled, (state, action) => {
         state.saveStatus = "succeeded";
         state.currentId = action.payload.id;
-        state.currentGuid = action.payload.guid;
+        state.currentGuid = String(action.payload.id);
         state.savedRequestsJson = action.payload.requestsJson;
         state.savedConfigLookupIds = action.payload.configLookupIds;
       })
@@ -252,17 +250,17 @@ export const materialGroupSlice = createSlice({
       .addCase(submitMaterialGroupRequestThunk.fulfilled, (state, action) => {
         state.submitStatus = "succeeded";
         state.currentId = action.payload.id;
-        state.currentGuid = action.payload.guid;
+        state.currentGuid = String(action.payload.id);
         state.currentRequestId = action.payload.requestId;
-        state.currentStatus = "Pending";
+        state.currentStatus = Config.Status.Pending;
       })
       .addCase(submitMaterialGroupRequestThunk.rejected, (state, action) => {
         state.submitStatus = "failed";
         state.error = action.payload || "Failed to submit request.";
       })
 
-      // Fetch by ID / GUID (hydration)
-      .addCase(fetchMaterialGroupRequestByGuidThunk.pending, (state, action) => {
+      // Fetch by list item ID (hydration)
+      .addCase(fetchMaterialGroupRequestByIdThunk.pending, (state, action) => {
         state.hydrateStatus = "loading";
         state.error = null;
         const requestedId = String(action.meta.arg);
@@ -283,7 +281,7 @@ export const materialGroupSlice = createSlice({
         }
       })
       .addCase(
-        fetchMaterialGroupRequestByGuidThunk.fulfilled,
+        fetchMaterialGroupRequestByIdThunk.fulfilled,
         (state, action) => {
           // Stale hydrate after New/create reset must not repopulate the form.
           if (state.hydrateStatus !== "loading") {
@@ -291,10 +289,8 @@ export const materialGroupSlice = createSlice({
           }
           state.hydrateStatus = "succeeded";
           const payload = action.payload;
-          state.currentId =
-            payload.id ?? (payload.guid ? Number(payload.guid) : null);
-          state.currentGuid =
-            payload.guid ?? (payload.id ? String(payload.id) : null);
+          state.currentId = payload.id ?? null;
+          state.currentGuid = payload.id ? String(payload.id) : null;
           state.currentRequestId = payload.requestId;
           state.currentStatus = payload.status;
           state.selectedConfigIds = payload.selectedConfigIds;
@@ -308,7 +304,7 @@ export const materialGroupSlice = createSlice({
           state.latestCommentAction = payload.latestCommentAction ?? null;
         },
       )
-      .addCase(fetchMaterialGroupRequestByGuidThunk.rejected, (state, action) => {
+      .addCase(fetchMaterialGroupRequestByIdThunk.rejected, (state, action) => {
         state.hydrateStatus = "failed";
         state.error = action.payload || "Failed to load request.";
       })

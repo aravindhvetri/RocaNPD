@@ -54,7 +54,7 @@ const otherDetails: INpdOtherDetails = {
   profitCenter: "PIRU",
   mrpGroup: "FERT",
   mrpController: "600",
-  valuationClass: "Finished Product - 6000",
+  valuationClass: "Own Manufacture Products - 6000",
   classType: "001",
   materialExtension: "CCHB, CCWH",
 };

@@ -1,16 +1,14 @@
 import { ApproverSystems, Config, type UserRole } from "./Config";
 import type { IResolvedUserAccess, IRoleBrandAssignment } from "./Interface";
-import {
-  getLookupTitles,
-  isDeletedApproverRow,
-} from "./lookupFieldUtils";
+import { getLookupTitles, isDeletedApproverRow } from "./lookupFieldUtils";
 import {
   approversRowMatchesEmail,
   personFieldMatchesEmail,
   resolveLoginEmail,
   type ILoginIdentityContext,
 } from "./personFieldUtils";
-import { ensureApproversMasterRows } from "./rocaApproversMasterCache";
+import { ensureApproversMasterRows as ensureCachedApproversMasterRows } from "./rocaApproversMasterCache";
+import { isVhMarketingManagerRoleTitle } from "./vhMarketingManagerRole";
 import { requireRocaMasterSiteUrl } from "./rocaSiteUrlResolver";
 import SPServices from "./SPServices";
 
@@ -20,7 +18,7 @@ export const APPROVERS_EXPAND = "System,Role,Brand,Users";
 
 const KNOWN_ROLES: UserRole[] = [
   Config.Roles.Initiator,
-  Config.Roles.VerticalHead,
+  Config.Roles.VhMarketingManager,
   Config.Roles.MisCoordinator,
   Config.Roles.Consultant,
 ];
@@ -34,7 +32,7 @@ export const emptyUserAccess = (): IResolvedUserAccess => ({
   assignedRoles: [],
   mappedBrands: [],
   npdInitiatorBrands: [],
-  npdVerticalHeadBrands: [],
+  npdVhMarketingManagerBrands: [],
   npdMisCoordinatorBrands: [],
   mgInitiatorBrands: [],
   mgConsultantBrands: [],
@@ -90,14 +88,17 @@ export async function isCurrentUserInAdminsGroup(
   }
 }
 
-async function fetchMatchingApproverAssignments(
-  identity: ILoginIdentityContext,
+/**
+ * Loads ApproversMaster once per site and reuses the shared cache.
+ * Does not insert rows and does not duplicate an in-flight read.
+ */
+export async function ensureApproversMasterRows(
   contextSiteUrl?: string,
-): Promise<IRoleBrandAssignment[]> {
+): Promise<readonly Record<string, unknown>[]> {
   const rocaSiteUrl = requireRocaMasterSiteUrl(contextSiteUrl);
-
-  const [rows, userEmailById] = await Promise.all([
-    ensureApproversMasterRows(rocaSiteUrl, () =>
+  return ensureCachedApproversMasterRows(
+    rocaSiteUrl,
+    () =>
       SPServices.getAnotherSPReadItems({
         SiteUrl: rocaSiteUrl,
         Listname: Config.RocaMasterListNames.ApproversMaster,
@@ -105,7 +106,17 @@ async function fetchMatchingApproverAssignments(
         Expand: APPROVERS_EXPAND,
         Topcount: 5000,
       }) as Promise<Record<string, unknown>[]>,
-    ),
+  );
+}
+
+async function fetchMatchingApproverAssignments(
+  identity: ILoginIdentityContext,
+  contextSiteUrl?: string,
+): Promise<IRoleBrandAssignment[]> {
+  const rocaSiteUrl = requireRocaMasterSiteUrl(contextSiteUrl);
+
+  const [rows, userEmailById] = await Promise.all([
+    ensureApproversMasterRows(contextSiteUrl),
     SPServices.getAnotherSPSiteUserEmailMap(rocaSiteUrl).catch(
       () => new Map<number, string>(),
     ),
@@ -173,13 +184,10 @@ function approverRowMatchesUser(
 
 function matchKnownRole(roleTitle: string): UserRole | null {
   const normalized = roleTitle.trim().toLowerCase();
-  // Legacy ApproversMaster Role title → current VH-Marketing Manager.
-  if (normalized === "vertical head") {
-    return Config.Roles.VerticalHead;
+  if (isVhMarketingManagerRoleTitle(roleTitle)) {
+    return Config.Roles.VhMarketingManager;
   }
-  return (
-    KNOWN_ROLES.find((role) => role.toLowerCase() === normalized) ?? null
-  );
+  return KNOWN_ROLES.find((role) => role.toLowerCase() === normalized) ?? null;
 }
 
 function isKnownSystem(systemTitle: string): boolean {
@@ -220,13 +228,9 @@ function resolveModuleSystem(
   const mgKey = mg.toLowerCase();
 
   const isNpd =
-    raw === npdKey ||
-    raw === "npd" ||
-    raw.includes("new product development");
+    raw === npdKey || raw === "npd" || raw.includes("new product development");
   const isMg =
-    raw === mgKey ||
-    raw === "mg" ||
-    raw.includes("new material group");
+    raw === mgKey || raw === "mg" || raw.includes("new material group");
 
   if (!isNpd && !isMg) {
     return null;
@@ -237,7 +241,7 @@ function resolveModuleSystem(
   }
 
   if (
-    role === Config.Roles.VerticalHead ||
+    role === Config.Roles.VhMarketingManager ||
     role === Config.Roles.MisCoordinator
   ) {
     return isNpd ? npd : null;
@@ -313,9 +317,9 @@ function buildResolvedAccess(
     mappedBrands: uniqueBrands(assignments),
     npdInitiatorBrands:
       npdInitiatorBrands.length > 0 ? npdInitiatorBrands : allInitiatorBrands,
-    npdVerticalHeadBrands: brandsFor(
+    npdVhMarketingManagerBrands: brandsFor(
       assignments,
-      Config.Roles.VerticalHead,
+      Config.Roles.VhMarketingManager,
       npdSystem,
     ),
     npdMisCoordinatorBrands: brandsFor(

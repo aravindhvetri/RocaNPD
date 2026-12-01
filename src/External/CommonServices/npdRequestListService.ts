@@ -1,4 +1,4 @@
-import { ApproverSystems, Config, RequestStatus } from "./Config";
+import { ApproverSystems, Config, Status } from "./Config";
 import type {
   INpdRequestGeneralInfo,
   INpdRequestListItem,
@@ -13,7 +13,7 @@ import {
 } from "./npdRequestGeneralInfoService";
 import {
   getFirstPendingApproverRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
   resolveActorWorkflowRole,
   userCanActOnPendingWorkflow,
 } from "./npdWorkflowJsonService";
@@ -52,11 +52,11 @@ export function isNpdHiddenFromApproverAllRequests(
   if (!statusLower) {
     return true;
   }
-  if (statusLower === RequestStatus.Draft.toLowerCase()) {
+  if (statusLower === Status.Draft.toLowerCase()) {
     return true;
   }
   if (
-    statusLower === RequestStatus.Rework.toLowerCase() ||
+    statusLower === Status.Rework.toLowerCase() ||
     statusLower === "in rework"
   ) {
     return true;
@@ -89,13 +89,13 @@ export async function fetchNpdDashboardItems(
       if (
         role &&
         role !== Config.Roles.Initiator &&
-        item.Status.trim().toLowerCase() === RequestStatus.Draft.toLowerCase()
+        item.Status.trim().toLowerCase() === Status.Draft.toLowerCase()
       ) {
         return false;
       }
       // Rework (and blank Status / workflow Rework) — Initiator-only for VH / MIS.
       if (
-        (role === Config.Roles.VerticalHead ||
+        (role === Config.Roles.VhMarketingManager ||
           role === Config.Roles.MisCoordinator) &&
         isNpdHiddenFromApproverAllRequests(item.Status, item.WorkflowSteps)
       ) {
@@ -134,7 +134,7 @@ export async function fetchNpdPendingItems(
   return requests
     .filter((item) => {
       const status = item.Status.trim().toLowerCase();
-      if (status !== RequestStatus.Pending.toLowerCase()) {
+      if (status !== Status.Pending.toLowerCase()) {
         return false;
       }
 
@@ -172,8 +172,8 @@ export async function fetchNpdPendingItems(
         return true;
       }
 
-      if (role === Config.Roles.VerticalHead) {
-        return canAct && isVerticalHeadWorkflowRole(pendingRole);
+      if (role === Config.Roles.VhMarketingManager) {
+        return canAct && isVhMarketingManagerWorkflowRole(pendingRole);
       }
 
       if (role === Config.Roles.MisCoordinator) {

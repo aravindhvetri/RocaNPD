@@ -2,7 +2,7 @@ import * as React from "react";
 import {
   Config,
   FieldLabels,
-  MaterialGroupStatus,
+  Status,
 } from "../../../../../External/CommonServices/Config";
 import type { IMaterialGroupAuditLogRow } from "../../../../../External/CommonServices/Interface";
 import {
@@ -64,7 +64,7 @@ const MaterialGroupAuditLogTable: React.FC<IMaterialGroupAuditLogTableProps> = (
 }) => {
   const isPending =
     (requestStatus || "").trim().toLowerCase() ===
-    MaterialGroupStatus.Pending.toLowerCase();
+    Status.Pending.toLowerCase();
 
   const [consultant, setConsultant] =
     React.useState<IConsultantApproverInfo | null>(null);

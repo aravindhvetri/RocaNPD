@@ -9,6 +9,7 @@ import {
   getEmailsForNpdWorkflowRole,
 } from "./npdApproverAssignmentService";
 import { normalizeEmail } from "./personFieldUtils";
+import { isVhMarketingManagerRoleTitle } from "./vhMarketingManagerRole";
 import { fetchActiveWorkflowSteps } from "./workflowConfigurationService";
 import {
   isNpdRequestType,
@@ -105,9 +106,9 @@ export async function buildNpdDraftWorkflowJson(
       if (!enforceApprovers) {
         continue;
       }
-      if (isVerticalHeadWorkflowRole(role)) {
+      if (isVhMarketingManagerWorkflowRole(role)) {
         throw new Error(
-          `${Config.Roles.VerticalHead} is not configured for this brand.`,
+          `${Config.Roles.VhMarketingManager} is not configured for this brand.`,
         );
       }
 
@@ -299,8 +300,8 @@ export function applyApproverActionToWorkflow(
       return {
         ...step,
         // Persist the current role title when acting on a legacy VH step.
-        Role: isVerticalHeadWorkflowRole(step.Role)
-          ? Config.Roles.VerticalHead
+        Role: isVhMarketingManagerWorkflowRole(step.Role)
+          ? Config.Roles.VhMarketingManager
           : step.Role,
         UserEmail: actorEmail.trim() || step.UserEmail,
         Status: actionStatus,
@@ -341,8 +342,8 @@ export function applyApproverActionToWorkflow(
     if (fallbackIndex >= 0) {
       mapped[fallbackIndex] = {
         ...mapped[fallbackIndex],
-        Role: isVerticalHeadWorkflowRole(mapped[fallbackIndex].Role)
-          ? Config.Roles.VerticalHead
+        Role: isVhMarketingManagerWorkflowRole(mapped[fallbackIndex].Role)
+          ? Config.Roles.VhMarketingManager
           : mapped[fallbackIndex].Role,
         UserEmail: actorEmail.trim() || mapped[fallbackIndex].UserEmail,
         Status: actionStatus,
@@ -357,12 +358,12 @@ export function resolveRequestStatusAfterAction(
   action: NpdWorkflowAction,
   steps: INpdWorkflowStepJson[],
 ): string {
-  if (action === "Reject") {
-    return Config.RequestStatus.Rejected;
+  if (action === Config.ActionLabels.Reject) {
+    return Config.Status.Rejected;
   }
 
-  if (action === "Rework") {
-    return Config.RequestStatus.Rework;
+  if (action === Config.ActionLabels.Rework) {
+    return Config.Status.Rework;
   }
 
   const hasPendingApprover = steps.some(
@@ -373,24 +374,16 @@ export function resolveRequestStatusAfterAction(
   );
 
   return hasPendingApprover
-    ? Config.RequestStatus.Pending
-    : Config.RequestStatus.Approved;
+    ? Config.Status.Pending
+    : Config.Status.Approved;
 }
 
-/**
- * True for VH-Marketing Manager, including older WorkFlowJSON / comments
- * that still store the previous label "Vertical Head".
- */
-export function isVerticalHeadWorkflowRole(role: string): boolean {
-  const normalized = role.trim().toLowerCase();
-  return (
-    normalized === Config.Roles.VerticalHead.toLowerCase() ||
-    normalized === "vertical head" ||
-    normalized === "vh-marketing manager"
-  );
+/** True when the workflow role is VH-Marketing Manager. */
+export function isVhMarketingManagerWorkflowRole(role: string): boolean {
+  return isVhMarketingManagerRoleTitle(role);
 }
 
-/** Role equality that treats legacy Vertical Head as VH-Marketing Manager. */
+/** Role equality that treats stored VH-Marketing Manager titles as the same role. */
 export function workflowRolesMatch(left: string, right: string): boolean {
   const a = left.trim().toLowerCase();
   const b = right.trim().toLowerCase();
@@ -400,7 +393,7 @@ export function workflowRolesMatch(left: string, right: string): boolean {
   if (a === b) {
     return true;
   }
-  return isVerticalHeadWorkflowRole(left) && isVerticalHeadWorkflowRole(right);
+  return isVhMarketingManagerWorkflowRole(left) && isVhMarketingManagerWorkflowRole(right);
 }
 
 export function isMisCoordinatorWorkflowRole(role: string): boolean {
@@ -494,19 +487,19 @@ export function wasNpdWorkflowActionApplied(
   }
 
   const status = (latest.Status || "").trim().toLowerCase();
-  if (action === "Reject") {
-    return status === Config.RequestStatus.Rejected.toLowerCase();
+  if (action === Config.ActionLabels.Reject) {
+    return status === Config.Status.Rejected.toLowerCase();
   }
-  if (action === "Rework") {
+  if (action === Config.ActionLabels.Rework) {
     return (
-      status === Config.RequestStatus.Rework.toLowerCase() ||
+      status === Config.Status.Rework.toLowerCase() ||
       status === "in rework"
     );
   }
-  if (action === "Approve") {
+  if (action === Config.ActionLabels.Approve) {
     return (
-      status === Config.RequestStatus.Approved.toLowerCase() ||
-      status === Config.RequestStatus.Completed.toLowerCase()
+      status === Config.Status.Approved.toLowerCase() ||
+      status === Config.Status.Completed.toLowerCase()
     );
   }
   return false;
@@ -593,13 +586,13 @@ export function resolveActorWorkflowRole(
 ): string {
   const pendingRole = getFirstPendingApproverRole(steps);
   if (pendingRole && assignedRolesInclude(assignedRoles, pendingRole)) {
-    return isVerticalHeadWorkflowRole(pendingRole)
-      ? Config.Roles.VerticalHead
+    return isVhMarketingManagerWorkflowRole(pendingRole)
+      ? Config.Roles.VhMarketingManager
       : pendingRole;
   }
 
   const fromEmail = getPendingWorkflowRole(steps, userEmail);
-  return isVerticalHeadWorkflowRole(fromEmail)
-    ? Config.Roles.VerticalHead
+  return isVhMarketingManagerWorkflowRole(fromEmail)
+    ? Config.Roles.VhMarketingManager
     : fromEmail;
 }
