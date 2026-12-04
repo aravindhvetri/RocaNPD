@@ -50,9 +50,9 @@ const MaterialGroupRequestForm: React.FC = () => {
   const headerTitle = React.useMemo(() => {
     const status = (currentStatus || "").trim().toLowerCase();
     const isCompleted =
-      status === Config.MaterialGroupStatus.Completed.toLowerCase();
+      status === Config.Status.Completed.toLowerCase();
     const isDraft =
-      !status || status === Config.MaterialGroupStatus.Draft.toLowerCase();
+      !status || status === Config.Status.Draft.toLowerCase();
 
     // Draft (or create): never show dashes / placeholder IDs
     if (isDraft || mode === "create") {

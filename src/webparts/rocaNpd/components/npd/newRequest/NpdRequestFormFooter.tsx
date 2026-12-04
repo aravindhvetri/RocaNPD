@@ -5,7 +5,7 @@ import styles from "./NpdRequestFormFooter.module.scss";
 
 export type NpdRequestFooterMode =
   | "initiator-edit"
-  | "vertical-head-pending"
+  | "vh-marketing-manager-pending"
   | "mis-pending"
   | "read-only";
 
@@ -77,7 +77,7 @@ const NpdRequestFormFooter: React.FC<INpdRequestFormFooterProps> = ({
         />
       </div>
     ) : null}
-    {mode === "vertical-head-pending" ? (
+    {mode === "vh-marketing-manager-pending" ? (
       <div className={styles.primaryActions}>
         <div className={styles.reworkButton}>
           <Button

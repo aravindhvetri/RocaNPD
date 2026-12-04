@@ -188,7 +188,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 ### C.3 Permissions
 
 - [ ] **CHK-C21** Initiator SharePoint group permissions configured
-- [ ] **CHK-C22** Vertical Head group permissions configured
+- [ ] **CHK-C22** VH-Marketing Manager group permissions configured
 - [ ] **CHK-C23** MIS Coordinator group permissions configured
 - [ ] **CHK-C24** Consultant group permissions configured
 - [ ] **CHK-C25** Admin group permissions configured
@@ -204,7 +204,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [ ] **CHK-D02** Employee ID retrieved correctly
 - [x] **CHK-D03** Admin role assigned when user is in Admin SharePoint group (`Admins`)
 - [x] **CHK-D04** Non-admin roles resolved from ROCA `ApproversMaster` (multi-role union with Admin)
-- [x] **CHK-D05** Brand mapping loaded for Initiator and Vertical Head
+- [x] **CHK-D05** Brand mapping loaded for Initiator and VH-Marketing Manager
 - [x] **CHK-D06** Role cached for session (no repeated SP calls on every navigation)
 
 ### D.2 Access Control — Initiator
@@ -216,12 +216,12 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [x] **CHK-D10** Initiator cannot edit Pending or Approved requests (View is read-only; Edit only for own Draft/Rework)
 - [x] **CHK-D11** Initiator can edit and resubmit Draft / Rework requests
 
-### D.2 Access Control — Vertical Head
+### D.2 Access Control — VH-Marketing Manager
 
-- [x] **CHK-D12** Vertical Head sees every NPD request for mapped brand(s) only (not limited to the creator); other brands are hidden on All, Pending, and Approved
-- [x] **CHK-D13** Vertical Head can Approve, Rework, Reject on pending requests (Edit on current VH step; View is read-only)
-- [x] **CHK-D14** Vertical Head cannot access Material Group, New NPD Request, Draft/ReWork, or Reports — side nav is All / Pending / Approved only
-- [x] **CHK-D15** Vertical Head cannot perform MIS Coordinator actions
+- [x] **CHK-D12** VH-Marketing Manager sees every NPD request for mapped brand(s) only (not limited to the creator); other brands are hidden on All, Pending, and Approved
+- [x] **CHK-D13** VH-Marketing Manager can Approve, Rework, Reject on pending requests (Edit on current VH step; View is read-only)
+- [x] **CHK-D14** VH-Marketing Manager cannot access Material Group, New NPD Request, Draft/ReWork, or Reports — side nav is All / Pending / Approved only
+- [x] **CHK-D15** VH-Marketing Manager cannot perform MIS Coordinator actions
 
 ### D.3 Access Control — MIS Coordinator
 
@@ -241,10 +241,10 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [x] **CHK-D23** Admin sees all NPD and Material Group requests (Admin nav sections, no brand restriction)
 - [x] **CHK-D23a** Multi-role Admin+Initiator keeps separate Initiator (brand-scoped) and Admin (unscoped) NPD / MG sections
 - [x] **CHK-D23b** Admin All Requests (NPD + MG) excludes Draft records; summary card label is "In Rework" (not "In Rework / Drafts")
-- [x] **CHK-D23c** NPD Drafts appear only on Initiator All Requests / Draft-Rework — hidden from Admin, Vertical Head, and MIS Coordinator All Requests; MG Drafts appear only for Initiator (hidden from Admin and Consultant All / Pending / Completed)
+- [x] **CHK-D23c** NPD Drafts appear only on Initiator All Requests / Draft-Rework — hidden from Admin, VH-Marketing Manager, and MIS Coordinator All Requests; MG Drafts appear only for Initiator (hidden from Admin and Consultant All / Pending / Completed)
 - [x] **CHK-D24** Admin has full Administration module access
 - [x] **CHK-D25** Admin cannot perform workflow actions (approve/post) unless by design
-- [x] **CHK-D26** On every login, Pending and Rework NPD requests refresh Vertical Head (matched by Brand), MIS Coordinator, and Consultant in `WorkFlowJSON` from ApproversMaster (`System = New Product Development`). Unchanged users are not written. Draft, Approved, Rejected, and Completed requests are not updated. Action buttons follow the current approver (a replaced Vertical Head no longer sees Approve / Rework / Reject; Resubmit notifies the current Vertical Head)
+- [x] **CHK-D26** On every login, Pending and Rework NPD requests refresh VH-Marketing Manager (matched by Brand), MIS Coordinator, and Consultant in `WorkFlowJSON` from ApproversMaster (`System = New Product Development`). Unchanged users are not written. Draft, Approved, Rejected, and Completed requests are not updated. Action buttons follow the current approver (a replaced VH-Marketing Manager no longer sees Approve / Rework / Reject; Resubmit notifies the current VH-Marketing Manager)
 - [x] **CHK-D27** New NPD Request / New Material Group always opens a blank create form — prior View/Edit Redux state is cleared when the New button is used (including without Cancel)
 
 ---
@@ -406,7 +406,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [x] **CHK-G02** Summary cards show correct counts (Total, Pending, Rework, Approved)
 - [x] **CHK-G03** Pending Approval shows own requests in pipeline (view-only for Initiator; Edit only if the user can act as the pending VH/MIS role)
 - [x] **CHK-G04** Approved Requests shows fully approved requests in the user's scope (view-only)
-- [x] **CHK-G04a** Vertical Head Approved Requests also lists Pending requests where VH WorkFlowJSON step is Approved (status shows Pending with MIS Coordinator until Post to SAP)
+- [x] **CHK-G04a** VH-Marketing Manager Approved Requests also lists Pending requests where VH WorkFlowJSON step is Approved (status shows Pending with MIS Coordinator until Post to SAP)
 - [x] **CHK-G05** Draft / ReWork shows editable own requests
 - [x] **CHK-G06** Search by Request ID, Plant, Brand, Material Type, Status, Current Approver, and related fields works ('Search here' on Pending/Draft; 'Search by Request ID, Plant, Brand, Code, or Material...' on All/Approved)
 - [x] **CHK-G06b** NPD list global search includes Current Approver (`buildNpdListSearchHaystack`) on All / Approved / Draft / Pending
@@ -449,7 +449,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [x] **CHK-G18** Import items from Excel works — required FieldLabels validated on select/drop (`expectedHeaders`); Excel headers match Item Details fields with trim + lowercase + whitespace-insensitive mapping; all valid rows (up to 200) import into the grid
 - [x] **CHK-G18a** Item Details Excel import: Weight / Min. Qty/Box Qty reject invalid numeric values (e.g. `ab09`) without extracting digits; text fields reject special characters; validation popup names the row and field
 - [x] **CHK-G19** Save Draft saves header + items without submitting
-- [x] **CHK-G20** Submit Request validates and routes to Vertical Head
+- [x] **CHK-G20** Submit Request validates and routes to VH-Marketing Manager
 - [x] **CHK-G20a** Initiator footer shows SUBMIT REQUEST for new/draft; RESUBMIT when request status is Rework
 - [x] **CHK-G21** Draft Request ID remains blank until submitted
 - [x] **CHK-G21a** Title left empty on new items in NPD_Request (Drafts do not store Brand in Title), NPD_ApproverComments, and NPD_MaterialGroupAuditLogs; existing Request ID generation logic preserved on submit
@@ -475,7 +475,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [x] **CHK-G27** Roca Global Code validated when applicable — validation Toast on Submit
 - [x] **CHK-G28** At least one item row required on submit — validation Toast on Submit
 
-### G.4 Vertical Head
+### G.4 VH-Marketing Manager
 
 - [x] **CHK-G29** All Requests scoped to mapped brand(s) only
 - [x] **CHK-G30** Pending Approval shows assigned requests with counter
@@ -497,7 +497,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [x] **CHK-G37** Item Details editable (edit rows, add line items)
 - [x] **CHK-G37c** MIS Post to SAP / Approve blocked until every Item Details row has required fields filled (same rule as Initiator Submit)
 - [x] **CHK-G37d** MIS Profit Center is mandatory for Post to SAP (error toast; also enforced in workflow thunk) — Rework / Reject do not require Profit Center
-- [x] **CHK-G37a** Newly added Item Details rows by MIS Coordinator highlighted in yellow (`#fefce8`) with amber border (`#eab308`); persists across views for Initiator and Vertical Head; Initiator-added rows are never highlighted
+- [x] **CHK-G37a** Newly added Item Details rows by MIS Coordinator highlighted in yellow (`#fefce8`) with amber border (`#eab308`); persists across views for Initiator and VH-Marketing Manager; Initiator-added rows are never highlighted
 - [x] **CHK-G37b** NPD Item Details: MIS Coordinator-added rows appear first in the DataTable; remaining rows keep SharePoint Id ascending order
 - [x] **CHK-G37g** Deleting an Item Details row sets `IsDeleted=true` (soft-delete). Fetches for the form, VH/MIS views, and Products count exclude `IsDeleted=true`. Soft-deleted MIS rows do not reappear after Initiator Resubmit
 - [x] **CHK-G38** Other Details section displays all SAP fields
@@ -659,7 +659,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 
 - [ ] **CHK-L01** Reports navigation accessible to all five roles
 - [ ] **CHK-L02** Initiator reports show own data only
-- [ ] **CHK-L03** Vertical Head reports scoped to mapped brand(s)
+- [ ] **CHK-L03** VH-Marketing Manager reports scoped to mapped brand(s)
 - [ ] **CHK-L04** MIS Coordinator reports scoped to assigned/posted requests
 - [ ] **CHK-L05** Consultant reports scoped to Material Group data
 - [ ] **CHK-L06** Admin reports show all data
@@ -729,7 +729,7 @@ Per **`ProjectStandards.md`** — verify each control before feature module deve
 - [ ] **CHK-O03** UAT — Admin master data scenarios passed
 - [ ] **CHK-O04** UAT — Initiator NPD happy path passed
 - [ ] **CHK-O05** UAT — Initiator NPD rework path passed
-- [ ] **CHK-O06** UAT — Vertical Head approve/rework/reject passed
+- [ ] **CHK-O06** UAT — VH-Marketing Manager approve/rework/reject passed
 - [ ] **CHK-O07** UAT — MIS SAP posting passed
 - [ ] **CHK-O08** UAT — Material Master update after NPD completion passed
 - [ ] **CHK-O09** UAT — Initiator Material Group happy path passed
@@ -791,7 +791,7 @@ Use this table to sign off each phase only when all related checklist items are 
 | Phase 3 — Security | CHK-D01–D25 | [ ] | |
 | Phase 4 — Admin | CHK-F01–F36 | [ ] | |
 | Phase 5 — NPD Initiator | CHK-G01–G28, CHK-E09–E16 | [ ] | |
-| Phase 6 — Vertical Head | CHK-G29–G35 | [ ] | |
+| Phase 6 — VH-Marketing Manager | CHK-G29–G35 | [ ] | |
 | Phase 7 — MIS Coordinator | CHK-G36–G51, CHK-J01–J18 | [ ] | |
 | Phase 8 — MG Initiator | CHK-H01–H11 | [ ] | |
 | Phase 9 — MG Consultant | CHK-H12–H24 | [ ] | |

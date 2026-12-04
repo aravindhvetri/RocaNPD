@@ -131,7 +131,7 @@ const MaterialGroupDashboard: React.FC<IMaterialGroupDashboardProps> = ({
     (request: IMaterialGroupGroupedRequest) => {
       if (
         isConsultantView &&
-        request.status === Config.MaterialGroupStatus.Pending
+        request.status === Config.Status.Pending
       ) {
         navigate(
           appendViewAs(

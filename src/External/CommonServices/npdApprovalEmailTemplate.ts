@@ -1,4 +1,5 @@
 import { Config, FieldLabels } from "./Config";
+import { isVhMarketingManagerRoleTitle } from "./vhMarketingManagerRole";
 import type { INpdRequestGeneralInfo, NpdWorkflowAction } from "./Interface";
 import {
   buildNpdEmailActionUrl,
@@ -135,18 +136,18 @@ export function getNpdEmailIntro(
   if (action === "Submitted") {
     return "A new NPD request has been submitted and requires your approval.";
   }
-  if (action === "Approved") {
+  if (action === Config.Status.Approved) {
     return "An NPD request has been approved.";
   }
-  if (action === "Approve") {
+  if (action === Config.ActionLabels.Approve) {
     return includeActionButtons
       ? "An NPD request requires your approval."
-      : `An NPD request has been approved by the ${Config.Roles.VerticalHead} and is awaiting your review.`;
+      : `An NPD request has been approved by the ${Config.Roles.VhMarketingManager} and is awaiting your review.`;
   }
-  if (action === "Rework") {
+  if (action === Config.ActionLabels.Rework) {
     return "An NPD request has been sent back for rework.";
   }
-  if (action === "Reject") {
+  if (action === Config.ActionLabels.Reject) {
     return "An NPD request has been rejected.";
   }
   return "An NPD request requires your attention.";
@@ -160,11 +161,8 @@ function resolveEmailLoginViewAs(
   if (normalized === Config.Roles.MisCoordinator.toLowerCase()) {
     return Config.Roles.MisCoordinator;
   }
-  if (
-    normalized === Config.Roles.VerticalHead.toLowerCase() ||
-    normalized === "vertical head"
-  ) {
-    return Config.Roles.VerticalHead;
+  if (isVhMarketingManagerRoleTitle(normalized)) {
+    return Config.Roles.VhMarketingManager;
   }
   if (normalized === Config.Roles.Initiator.toLowerCase()) {
     return Config.Roles.Initiator;
@@ -173,7 +171,7 @@ function resolveEmailLoginViewAs(
     return Config.Roles.Consultant;
   }
   if (includeActionButtons) {
-    return Config.Roles.VerticalHead;
+    return Config.Roles.VhMarketingManager;
   }
   return undefined;
 }
@@ -186,7 +184,7 @@ export function getNpdEmailLoginUrl(
   recipientRole?: string,
 ): string {
   const viewAs = resolveEmailLoginViewAs(recipientRole, includeActionButtons);
-  if (action === "Approved" || action === "Reject") {
+  if (action === Config.Status.Approved || action === Config.ActionLabels.Reject) {
     return buildNpdEmailLoginUrl(requestId, "view", siteUrl, viewAs);
   }
   if (requestId && requestId > 0) {

@@ -342,7 +342,6 @@ async function saveOrUpdateMaterialGroupRecord(
 
 export interface ISaveMaterialGroupDraftParams {
   id?: number;
-  guid?: string;
   selectedConfigIds: number[];
   entriesByConfigId: Record<number, IMaterialGroupEntryRow[]>;
   actorEmail?: string;
@@ -367,7 +366,6 @@ export async function saveMaterialGroupDraft(
   params: ISaveMaterialGroupDraftParams,
 ): Promise<{
   id: number;
-  guid: string;
   requestsJson: string;
   configLookupIds: number[];
 }> {
@@ -401,7 +399,7 @@ export async function saveMaterialGroupDraft(
     throw new Error("Please select at least one master category to configure.");
   }
 
-  const targetId = id && id > 0 ? id : Number(params.guid) || undefined;
+  const targetId = id && id > 0 ? id : undefined;
 
   // Existing Draft with identical payload — do not PATCH the requests list.
   if (targetId && targetId > 0 && params.previousRequestsJson != null) {
@@ -415,7 +413,6 @@ export async function saveMaterialGroupDraft(
     if (params.previousRequestsJson === requestsJson && sameLookups) {
       return {
         id: targetId,
-        guid: String(targetId),
         requestsJson,
         configLookupIds,
       };
@@ -426,7 +423,7 @@ export async function saveMaterialGroupDraft(
     targetId,
     {
       Title: "", // Empty string when adding data as Draft
-      Status: Config.MaterialGroupStatus.Draft,
+      Status: Config.Status.Draft,
       RequestsJSON: requestsJson,
       ...(initiatorId ? { InitiatorId: initiatorId } : {}),
     },
@@ -435,7 +432,6 @@ export async function saveMaterialGroupDraft(
 
   return {
     id: savedId,
-    guid: String(savedId),
     requestsJson,
     configLookupIds,
   };
@@ -443,7 +439,6 @@ export async function saveMaterialGroupDraft(
 
 export interface ISubmitMaterialGroupRequestParams {
   id?: number;
-  guid?: string;
   selectedConfigIds: number[];
   entriesByConfigId: Record<number, IMaterialGroupEntryRow[]>;
   actorEmail?: string;
@@ -467,7 +462,7 @@ export interface ISubmitMaterialGroupRequestParams {
  */
 export async function submitMaterialGroupRequest(
   params: ISubmitMaterialGroupRequestParams,
-): Promise<{ id: number; guid: string; requestId: string }> {
+): Promise<{ id: number; requestId: string }> {
   const {
     id,
     selectedConfigIds,
@@ -516,7 +511,7 @@ export async function submitMaterialGroupRequest(
       ? existingRequestId
       : await generateNextMgRequestId();
 
-  const targetId = id && id > 0 ? id : Number(params.guid) || undefined;
+  const targetId = id && id > 0 ? id : undefined;
 
   // Existing Draft with identical entry payload: only promote Status/Title.
   const entriesUnchanged =
@@ -528,12 +523,12 @@ export async function submitMaterialGroupRequest(
     entriesUnchanged
       ? {
           Title: requestId,
-          Status: Config.MaterialGroupStatus.Pending,
+          Status: Config.Status.Pending,
           ...(initiatorId ? { InitiatorId: initiatorId } : {}),
         }
       : {
           Title: requestId,
-          Status: Config.MaterialGroupStatus.Pending,
+          Status: Config.Status.Pending,
           RequestsJSON: requestsJson,
           ...(initiatorId ? { InitiatorId: initiatorId } : {}),
         },
@@ -580,7 +575,7 @@ export async function submitMaterialGroupRequest(
     console.warn("Failed to send Consultant submission email:", err);
   });
 
-  return { id: savedId, guid: String(savedId), requestId };
+  return { id: savedId, requestId };
 }
 
 export interface IFetchGroupedRequestsParams {
@@ -758,7 +753,7 @@ export async function fetchGroupedMaterialGroupRequests(
     const requestId = isMgRequestIdTitle(rawTitle) ? rawTitle : "-";
     const owner = resolveItemOwnerEmail(item);
     const status = String(
-      item.Status ?? Config.MaterialGroupStatus.Draft,
+      item.Status ?? Config.Status.Draft,
     ).trim();
 
     const entries = parseRequestsJson(item.RequestsJSON);
@@ -780,21 +775,21 @@ export async function fetchGroupedMaterialGroupRequests(
     // Consultant Completed/Rejected: only the consultant who actioned (audit log),
     // not the current ApproversMaster assignee.
     if (isAdminView || isConsultantView) {
-      if (statusEquals(status, Config.MaterialGroupStatus.Draft)) {
+      if (statusEquals(status, Config.Status.Draft)) {
         continue;
       }
       // Rework is Initiator-only. Consultant All / Pending must not list it.
       if (
         isConsultantView &&
-        (statusEquals(status, Config.MaterialGroupStatus.Rework) ||
+        (statusEquals(status, Config.Status.Rework) ||
           statusEquals(status, "in rework"))
       ) {
         continue;
       }
       if (
         isConsultantView &&
-        (statusEquals(status, Config.MaterialGroupStatus.Completed) ||
-          statusEquals(status, Config.MaterialGroupStatus.Rejected))
+        (statusEquals(status, Config.Status.Completed) ||
+          statusEquals(status, Config.Status.Rejected))
       ) {
         const actors = terminalConsultantEmails.get(id) || [];
         if (
@@ -819,24 +814,24 @@ export async function fetchGroupedMaterialGroupRequests(
     // Variant filtering (case-insensitive Status)
     if (variant === "draft-rework") {
       if (
-        !statusEquals(status, Config.MaterialGroupStatus.Draft) &&
-        !statusEquals(status, Config.MaterialGroupStatus.Rework)
+        !statusEquals(status, Config.Status.Draft) &&
+        !statusEquals(status, Config.Status.Rework)
       ) {
         continue;
       }
     } else if (variant === "pending") {
-      if (!statusEquals(status, Config.MaterialGroupStatus.Pending)) {
+      if (!statusEquals(status, Config.Status.Pending)) {
         continue;
       }
     } else if (variant === "completed") {
-      if (!statusEquals(status, Config.MaterialGroupStatus.Completed)) {
+      if (!statusEquals(status, Config.Status.Completed)) {
         continue;
       }
     }
 
     let currentApprover = "—";
     let currentApproverEmail = "";
-    if (statusEquals(status, Config.MaterialGroupStatus.Pending)) {
+    if (statusEquals(status, Config.Status.Pending)) {
       if (consultantInfo) {
         currentApprover = consultantInfo.name;
         currentApproverEmail = consultantInfo.email;
@@ -847,7 +842,6 @@ export async function fetchGroupedMaterialGroupRequests(
 
     parsedRequests.push({
       id,
-      guid: String(id),
       requestId,
       configuredMasters: Array.from(masterTitleSet),
       configuredMasterIds: Array.from(masterIdSet),
@@ -1039,7 +1033,7 @@ export async function fetchMaterialGroupRequestById(
   const rawTitle = String(rawItem.Title ?? "").trim();
   const requestId = isMgRequestIdTitle(rawTitle) ? rawTitle : "-";
   const status = String(
-    rawItem.Status ?? Config.MaterialGroupStatus.Draft,
+    rawItem.Status ?? Config.Status.Draft,
   ).trim();
 
   const ownerEmails = extractPersonEmails(rawItem.Initiator).concat(
@@ -1118,7 +1112,6 @@ export async function fetchMaterialGroupRequestById(
 
   return {
     id: itemId,
-    guid: String(itemId),
     requestId,
     status,
     selectedConfigIds,
@@ -1133,12 +1126,8 @@ export async function fetchMaterialGroupRequestById(
   };
 }
 
-/** Backward-compatible alias */
-export const fetchMaterialGroupRequestByGuid = fetchMaterialGroupRequestById;
-
 export interface IConsultantActionParams {
   id?: number;
-  guid?: string;
   action: "Completed" | "Rework" | "Rejected";
   comments?: string;
   entriesByConfigId?: Record<number, IMaterialGroupEntryRow[]>;
@@ -1327,7 +1316,7 @@ async function syncLookupMasterFromRequestsJson(
 export async function updateConsultantMaterialGroupAction(
   params: IConsultantActionParams,
 ): Promise<void> {
-  const targetId = Number(params.id || params.guid);
+  const targetId = Number(params.id);
   if (!targetId) {
     throw new Error("Invalid request ID for consultant action.");
   }
@@ -1335,7 +1324,7 @@ export async function updateConsultantMaterialGroupAction(
   const comments = (params.comments || "").trim();
 
   if (
-    (params.action === "Rework" || params.action === "Rejected") &&
+    (params.action === Config.ActionLabels.Rework || params.action === Config.Status.Rejected) &&
     !comments
   ) {
     throw new Error("Comments are required for Rework / Reject.");
@@ -1349,7 +1338,7 @@ export async function updateConsultantMaterialGroupAction(
   // Build updated RequestsJSON with SAP codes entered by consultant.
   // Complete: Code + Description mandatory. Rework / Reject: comments only
   // (same as MIS) — persist the current grid without field / duplicate checks.
-  const requireEntryFields = params.action === "Completed";
+  const requireEntryFields = params.action === Config.Status.Completed;
   const rawEntries: IMaterialGroupRequestJsonEntry[] = [];
   if (params.entriesByConfigId) {
     for (const [configIdStr, rows] of Object.entries(
@@ -1396,7 +1385,7 @@ export async function updateConsultantMaterialGroupAction(
 
   // Complete: duplicate Code check + Lookup Master sync BEFORE status change.
   // Rework / Reject must not run duplicate Code validation or Lookup APIs.
-  if (params.action === "Completed") {
+  if (params.action === Config.Status.Completed) {
     if (!comments) {
       throw new Error("Comments are required before completing.");
     }
@@ -1413,11 +1402,11 @@ export async function updateConsultantMaterialGroupAction(
   }
 
   const status =
-    params.action === "Completed"
-      ? Config.MaterialGroupStatus.Completed
-      : params.action === "Rework"
-        ? Config.MaterialGroupStatus.Rework
-        : Config.MaterialGroupStatus.Rejected;
+    params.action === Config.Status.Completed
+      ? Config.Status.Completed
+      : params.action === Config.ActionLabels.Rework
+        ? Config.Status.Rework
+        : Config.Status.Rejected;
 
   const statusPayload: Record<string, unknown> = {
     Status: status,
@@ -1477,7 +1466,7 @@ export async function updateConsultantMaterialGroupAction(
 
   const auditRole = (params.actorRole || "").trim() || Config.Roles.Consultant;
 
-  if (params.action === "Rework" || params.action === "Rejected") {
+  if (params.action === Config.ActionLabels.Rework || params.action === Config.Status.Rejected) {
     await addMaterialGroupAuditLog({
       requestListItemId: targetId,
       requestTitle,

@@ -63,14 +63,21 @@ const SELECT_FIELDS = [
 ].join(",");
 
 /**
- * Display order: MIS-added lines, then VH-added lines, then Initiator lines.
+ * Display order: lines still pending first, then SAP-posted lines.
+ * Within each group: MIS-added lines, then VH-added lines, then Initiator lines.
  * MIS and VH lines share the MIS_ADDED flag; MIS lines are created later so
  * they have the higher SharePoint Id. Initiator lines stay in Id order.
+ * Posted lines have no required order among themselves.
  */
 export function sortNpdItemDetailsForDisplay(
   records: INpdItemDetailRecord[],
 ): INpdItemDetailRecord[] {
   return [...records].sort((left, right) => {
+    const leftPosted = left.sapPosted ? 1 : 0;
+    const rightPosted = right.sapPosted ? 1 : 0;
+    if (leftPosted !== rightPosted) {
+      return leftPosted - rightPosted;
+    }
     const leftGroup = left.isMisAdded ? 0 : 1;
     const rightGroup = right.isMisAdded ? 0 : 1;
     if (leftGroup !== rightGroup) {

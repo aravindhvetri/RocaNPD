@@ -13,10 +13,10 @@ export interface INpdApproverCommentDialogProps {
 }
 
 function getTitle(action: NpdWorkflowAction | null): string {
-  if (action === "Approve") {
+  if (action === Config.ActionLabels.Approve) {
     return "Approve Request";
   }
-  if (action === "Reject") {
+  if (action === Config.ActionLabels.Reject) {
     return "Reject Request";
   }
   return "Rework Request";

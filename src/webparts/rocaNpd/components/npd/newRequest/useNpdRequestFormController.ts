@@ -24,7 +24,7 @@ import { normalizeEmail } from "../../../../../External/CommonServices/personFie
 import {
   getFirstPendingApproverRole,
   isMisCoordinatorWorkflowRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
   resolveActorWorkflowRole,
 } from "../../../../../External/CommonServices/npdWorkflowJsonService";
 import { useAppDispatch, useAppSelector } from "../../../../../store/hooks";
@@ -263,9 +263,9 @@ export function useNpdRequestFormController(
     );
     showErrorToast(toastRef, INITIATOR_ACCESS_DENIED_MESSAGE);
   }, [dispatch, editId, toastRef]);
-  const isVerticalHead = hasSystemRole(
+  const isVhMarketingManager = hasSystemRole(
     access,
-    Config.Roles.VerticalHead,
+    Config.Roles.VhMarketingManager,
     ApproverSystems.NewProductDevelopment,
   );
   const isMisCoordinator = hasSystemRole(
@@ -279,7 +279,7 @@ export function useNpdRequestFormController(
   );
 
   const vhStep = npdForm.workflowSteps.find((s) =>
-    isVerticalHeadWorkflowRole(s.Role),
+    isVhMarketingManagerWorkflowRole(s.Role),
   );
   const isApprovedByVh = Boolean(
     vhStep &&
@@ -305,9 +305,9 @@ export function useNpdRequestFormController(
   const isRequestApproved = Boolean(
     npdForm.requestStatus &&
     (npdForm.requestStatus.trim().toLowerCase() ===
-      Config.RequestStatus.Approved.toLowerCase() ||
+      Config.Status.Approved.toLowerCase() ||
       npdForm.requestStatus.trim().toLowerCase() ===
-        Config.RequestStatus.Completed.toLowerCase()),
+        Config.Status.Completed.toLowerCase()),
   );
 
   // Before Approved: MIS Coordinator module only (`?as=`). After Approved: all modules.
@@ -316,7 +316,7 @@ export function useNpdRequestFormController(
     isRequestApproved,
     viewAs,
     isMisCoordinator,
-    isVerticalHead,
+    isVhMarketingManager,
     hasReachedMis,
     footerMode: lockedFooterMode,
   });
@@ -324,7 +324,7 @@ export function useNpdRequestFormController(
   const otherDetailsReadOnly =
     lockedFooterMode !== "mis-pending" || hasAnyItemPostedToSap;
   const showApproverRemarks =
-    lockedFooterMode === "vertical-head-pending" ||
+    lockedFooterMode === "vh-marketing-manager-pending" ||
     lockedFooterMode === "mis-pending";
   const showAuditLog = Boolean(editId || npdForm.requestId);
 
@@ -337,7 +337,7 @@ export function useNpdRequestFormController(
       profitCenterRequestKeyRef.current = requestKey;
       profitCenterConditionsKeyRef.current = "";
     }
-    if (otherDetailsReadOnly || !showOtherDetails || !recordReady) {
+    if (!showOtherDetails || !recordReady) {
       return;
     }
     if (
@@ -351,6 +351,35 @@ export function useNpdRequestFormController(
     }
 
     const current = (npdForm.otherDetails.profitCenter || "").trim();
+    // After SAP posting the field stays disabled. Keep a stored value.
+    // When SharePoint has none, show the same condition-based value as before.
+    if (otherDetailsReadOnly) {
+      if (current) {
+        return;
+      }
+      const storedOrDerived = resolveProfitCenterOptionValue(
+        deriveProfitCenterText({
+          brand: npdForm.generalInfo.brand,
+          materialType: npdForm.generalInfo.materialType,
+          plantSource: npdForm.generalInfo.plantSource,
+          mg3ByRow: itemRows
+            .filter(
+              (row) =>
+                Boolean(String(row.materialCode || "").trim()) ||
+                Boolean(String(row.materialDescription || "").trim()) ||
+                (row.productCategoryMg3 || []).some((value) =>
+                  Boolean(String(value || "").trim()),
+                ),
+            )
+            .map((row) => row.productCategoryMg3 || []),
+        }),
+        npdForm.profitCenterOptions,
+      );
+      if (storedOrDerived) {
+        dispatch(setNpdOtherDetailsProfitCenter(storedOrDerived));
+      }
+      return;
+    }
     const mg3ByRow = itemRows
       .filter(
         (row) =>
@@ -771,9 +800,9 @@ export function useNpdRequestFormController(
         : undefined;
       // Other Details are saved only with Post to SAP — not Rework / Reject.
       const includeOtherDetails =
-        lockedFooterMode === "mis-pending" && action === "Approve";
+        lockedFooterMode === "mis-pending" && action === Config.ActionLabels.Approve;
       const actorRole = pendingRole;
-      const isMisPostToSap = action === "Approve" && includeOtherDetails;
+      const isMisPostToSap = action === Config.ActionLabels.Approve && includeOtherDetails;
 
       // Show Processing immediately — especially for VH, where the only SP call
       // is the Status update and any delay before the overlay feels like a hang.
@@ -1283,9 +1312,9 @@ export function useNpdRequestFormController(
 
     const remarks = approverRemarks.trim();
     const isMisPostToSap =
-      lockedFooterMode === "mis-pending" && action === "Approve";
+      lockedFooterMode === "mis-pending" && action === Config.ActionLabels.Approve;
     const isVhApprove =
-      lockedFooterMode === "vertical-head-pending" && action === "Approve";
+      lockedFooterMode === "vh-marketing-manager-pending" && action === Config.ActionLabels.Approve;
 
     // Post to SAP / VH Approve validate comments after Item Details.
     if (
@@ -1295,9 +1324,9 @@ export function useNpdRequestFormController(
       !remarks
     ) {
       const actionText =
-        action === "Rework"
+        action === Config.ActionLabels.Rework
           ? "sending back for rework"
-          : action === "Reject"
+          : action === Config.ActionLabels.Reject
             ? "rejecting"
             : "approving";
       showActionValidationToast(
@@ -1311,12 +1340,12 @@ export function useNpdRequestFormController(
 
     // VH-Marketing Manager: Item Details persist only on Approve (one batch).
     // Rework / Reject keep status + comments only — discard grid edits.
-    if (lockedFooterMode === "vertical-head-pending") {
-      if (action === "Reject" || action === "Rework") {
+    if (lockedFooterMode === "vh-marketing-manager-pending") {
+      if (action === Config.ActionLabels.Reject || action === Config.ActionLabels.Rework) {
         dispatchWorkflowAction(action, remarks, { persistItems: false });
         return;
       }
-      if (action === "Approve") {
+      if (action === Config.ActionLabels.Approve) {
         const firstMessage = firstValidationMessage(
           validateNpdItemDetailsRows(
             npdForm.generalInfo.brand,
@@ -1402,14 +1431,14 @@ export function useNpdRequestFormController(
     if (lockedFooterMode === "mis-pending") {
       // MIS Reject / Rework: comments + status only. Item Details edits,
       // deletes, and adds are discarded until Post to SAP.
-      if (action === "Reject" || action === "Rework") {
+      if (action === Config.ActionLabels.Reject || action === Config.ActionLabels.Rework) {
         dispatchWorkflowAction(action, remarks, { persistItems: false });
         return;
       }
 
       // MIS Post to SAP: Item Details → Profit Center → Comments, then save.
       // MM duplicate check only for newly added / updated Item Details.
-      if (action === "Approve") {
+      if (action === Config.ActionLabels.Approve) {
         const firstMessage = firstValidationMessage(
           validateMisCoordinatorAction(
             npdForm.generalInfo.brand,
@@ -1435,11 +1464,18 @@ export function useNpdRequestFormController(
         dispatchWorkflowAction(action, remarks, {
           persistItems: true,
           items: toPersistableItemRecords(itemRows),
-          materialMasterCheckItems: mmDiff.changedRecords,
+          // Keep the grid S.No. changedRecords is only the new/edited subset,
+          // so its own index is not the Item Details row number.
+          materialMasterCheckItems: mmDiff.changedRecords.map(
+            (record, index) => ({
+              ...record,
+              line: mmDiff.changedLineNumbers[index],
+            }),
+          ),
         });
         return;
       }
-    } else if (action === "Approve" && !itemDetailsReadOnly) {
+    } else if (action === Config.ActionLabels.Approve && !itemDetailsReadOnly) {
       const firstMessage = firstValidationMessage(
         validateNpdItemDetailsRows(
           npdForm.generalInfo.brand,
@@ -1489,7 +1525,7 @@ export function useNpdRequestFormController(
     // Marks newly added Item Details rows (yellow) for VH or MIS pending edit.
     isMisCoordinatorActing:
       lockedFooterMode === "mis-pending" ||
-      lockedFooterMode === "vertical-head-pending",
+      lockedFooterMode === "vh-marketing-manager-pending",
     showOtherDetails,
     otherDetailsReadOnly,
     hasAnyItemPostedToSap,

@@ -150,7 +150,11 @@ const NpdRequestDashboard: React.FC<{ variant: NpdRequestDashboardVariant }> = (
       />
       {variant === "all" ? (
         <NpdRequestSummaryCards
-          reworkCardLabel={isAdminModuleView ? "In Rework" : "In Rework / Drafts"}
+          reworkCardLabel={
+            isAdminModuleView
+              ? FieldLabels.InReworkCard
+              : FieldLabels.InReworkOrDrafts
+          }
           counts={{
             total: scopedItems.length,
             pending: scopedItems.filter((item) => isPendingNpdStatus(item.Status)).length,

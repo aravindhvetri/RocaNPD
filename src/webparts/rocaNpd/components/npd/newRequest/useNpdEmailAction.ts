@@ -40,7 +40,7 @@ export function useNpdEmailAction(params: {
       return;
     }
 
-    if (footerMode === "vertical-head-pending" || footerMode === "mis-pending") {
+    if (footerMode === "vh-marketing-manager-pending" || footerMode === "mis-pending") {
       handledRef.current = true;
       onApply(emailAction, defaultEmailActionComments(emailAction));
       return;

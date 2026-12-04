@@ -51,7 +51,7 @@ import type {
 function resolveActiveApproverRole(assignedRoles: string[]): string {
   const rolePriority = [
     Config.Roles.Consultant,
-    Config.Roles.VerticalHead,
+    Config.Roles.VhMarketingManager,
     Config.Roles.MisCoordinator,
   ];
 
@@ -98,7 +98,7 @@ export function useMaterialGroupFormController(
     const role = r.trim().toLowerCase();
     return (
       role === Config.Roles.Consultant.toLowerCase() ||
-      role === Config.Roles.VerticalHead.toLowerCase() ||
+      role === Config.Roles.VhMarketingManager.toLowerCase() ||
       role === Config.Roles.MisCoordinator.toLowerCase()
     );
   });
@@ -109,7 +109,7 @@ export function useMaterialGroupFormController(
   const isDraftOrRework =
     isRework ||
     (mgState.currentStatus || "").trim().toLowerCase() ===
-      Config.MaterialGroupStatus.Draft.toLowerCase();
+      Config.Status.Draft.toLowerCase();
   const [initiatorAccessDenied, setInitiatorAccessDenied] =
     React.useState(false);
   const deniedInitiatorAccessIdRef = React.useRef("");
@@ -126,9 +126,9 @@ export function useMaterialGroupFormController(
     }
     const status = (mgState.currentStatus || "").trim().toLowerCase();
     const isPending =
-      status === Config.MaterialGroupStatus.Pending.toLowerCase();
+      status === Config.Status.Pending.toLowerCase();
     // When request is Completed, any approver who opens it sees it in view mode
-    if (status === Config.MaterialGroupStatus.Completed.toLowerCase()) {
+    if (status === Config.Status.Completed.toLowerCase()) {
       return "view";
     }
     if (urlId) {
@@ -627,7 +627,7 @@ export function useMaterialGroupFormController(
 
       // Rework / Reject: comments only (no Code / Description / duplicate checks).
       // Complete: Code / Description enforced in the service (+ Lookup uniqueness below).
-      if (action === "Completed" && !remarks) {
+      if (action === Config.Status.Completed && !remarks) {
         showActionValidationToast(
           toastRef,
           "Completed",
@@ -637,11 +637,11 @@ export function useMaterialGroupFormController(
         return;
       }
 
-      if ((action === "Rework" || action === "Rejected") && !remarks) {
+      if ((action === Config.ActionLabels.Rework || action === Config.Status.Rejected) && !remarks) {
         showActionValidationToast(
           toastRef,
           action,
-          `Please enter ${approverRemarksLabel.toLowerCase()} before ${action === "Rework" ? "sending back for rework" : "rejecting"}.`,
+          `Please enter ${approverRemarksLabel.toLowerCase()} before ${action === Config.ActionLabels.Rework ? "sending back for rework" : "rejecting"}.`,
           "Validation",
         );
         return;
@@ -662,7 +662,7 @@ export function useMaterialGroupFormController(
       void (async () => {
         try {
           if (
-            action == "Completed" &&
+            action == Config.Status.Completed &&
             !(await assertCodesUniqueAgainstLookup())
           ) {
             return;
@@ -672,16 +672,15 @@ export function useMaterialGroupFormController(
             await dispatch(
               consultantActionMaterialGroupThunk({
                 id: targetId,
-                guid: mgState.currentGuid || (targetId ? String(targetId) : ""),
                 action,
                 comments: remarks,
                 entriesByConfigId: mgState.entriesByConfigId,
               }),
             ).unwrap();
             const successLabel =
-              action === "Rework"
+              action === Config.ActionLabels.Rework
                 ? "sent back for Rework"
-                : action === "Rejected"
+                : action === Config.Status.Rejected
                   ? "Rejected"
                   : "Completed";
             // Flash via MainComponent Toast — form Toast unmounts on navigate.
@@ -693,7 +692,7 @@ export function useMaterialGroupFormController(
             );
             dispatch(resetMaterialGroupForm());
             const viewAs = searchParams.get(Config.NpdFormQuery.ViewAs);
-            if (action === "Completed") {
+            if (action === Config.Status.Completed) {
               navigate(buildNavHref(Config.Routes.MgCompleted, viewAs));
             } else {
               // Rework / Reject → All Requests (Consultant cannot open Initiator Draft/Rework)

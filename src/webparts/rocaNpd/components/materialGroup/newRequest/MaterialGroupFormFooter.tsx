@@ -51,7 +51,7 @@ const MaterialGroupFormFooter: React.FC<IMaterialGroupFormFooterProps> = ({
               label={Config.Rework}
               size="sm"
               disabled={isBusy}
-              onClick={() => onConsultantAction?.("Rework")}
+              onClick={() => onConsultantAction?.(Config.ActionLabels.Rework)}
             />
           </div>
           <div className={styles.rejectButton}>
@@ -59,7 +59,7 @@ const MaterialGroupFormFooter: React.FC<IMaterialGroupFormFooterProps> = ({
               label={Config.Reject}
               size="sm"
               disabled={isBusy}
-              onClick={() => onConsultantAction?.("Rejected")}
+              onClick={() => onConsultantAction?.(Config.Status.Rejected)}
             />
           </div>
           <div className={styles.completeButton}>
@@ -68,7 +68,7 @@ const MaterialGroupFormFooter: React.FC<IMaterialGroupFormFooterProps> = ({
               size="sm"
               loading={isBusy}
               disabled={isBusy}
-              onClick={() => onConsultantAction?.("Completed")}
+              onClick={() => onConsultantAction?.(Config.Status.Completed)}
             />
           </div>
         </div>

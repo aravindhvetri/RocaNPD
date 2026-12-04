@@ -33,11 +33,17 @@ function resolveCommentText(action: string, comments: string): string {
   }
 
   const a = (action || "").toLowerCase();
-  if (a === "approve" || a === "approved") {
-    return "Approved";
+  if (
+    a === Config.ActionLabels.Approve.toLowerCase() ||
+    a === Config.Status.Approved.toLowerCase()
+  ) {
+    return Config.Status.Approved;
   }
-  if (a === "reject" || a === "rejected") {
-    return "Rejected";
+  if (
+    a === Config.ActionLabels.Reject.toLowerCase() ||
+    a === Config.Status.Rejected.toLowerCase()
+  ) {
+    return Config.Status.Rejected;
   }
   if (
     a === "initiated" ||
@@ -55,17 +61,29 @@ function resolveCommentText(action: string, comments: string): string {
 
 export function formatAuditAction(action: string): string {
   const a = (action || "").trim().toLowerCase();
-  if (a === "approve" || a === "approved") {
-    return "Approved";
+  if (
+    a === Config.ActionLabels.Approve.toLowerCase() ||
+    a === Config.Status.Approved.toLowerCase()
+  ) {
+    return Config.Status.Approved;
   }
-  if (a === "reject" || a === "rejected") {
-    return "Rejected";
+  if (
+    a === Config.ActionLabels.Reject.toLowerCase() ||
+    a === Config.Status.Rejected.toLowerCase()
+  ) {
+    return Config.Status.Rejected;
   }
-  if (a === "rework" || a === "in rework") {
-    return "Rework";
+  if (
+    a === Config.ActionLabels.Rework.toLowerCase() ||
+    a === Config.FieldLabels.InReworkCard.toLowerCase()
+  ) {
+    return Config.Status.Rework;
   }
-  if (a === "resubmit" || a === "resubmitted") {
-    return "Resubmit";
+  if (
+    a === Config.AuditActions.Resubmit.toLowerCase() ||
+    a === "resubmitted"
+  ) {
+    return Config.AuditActions.Resubmit;
   }
   if (
     a === "initiated" ||
@@ -73,10 +91,13 @@ export function formatAuditAction(action: string): string {
     a === "submit" ||
     a === "submitted"
   ) {
-    return "Initiated";
+    return Config.AuditActions.Initiated;
   }
-  if (a === "completed" || a === "complete") {
-    return "Completed";
+  if (
+    a === Config.Status.Completed.toLowerCase() ||
+    a === Config.ActionLabels.Complete.toLowerCase()
+  ) {
+    return Config.Status.Completed;
   }
   return action || "";
 }
@@ -88,7 +109,7 @@ function resolveActionFromTitleAndRole(
 ): string {
   const combined = `${title} ${comments}`;
   if (/reject/i.test(combined)) {
-    return Config.RequestStatus.Rejected;
+    return Config.Status.Rejected;
   }
   if (/resubmit/i.test(combined)) {
     return "Resubmit";
@@ -97,13 +118,13 @@ function resolveActionFromTitleAndRole(
     return "Initiated";
   }
   if (/rework/i.test(combined)) {
-    return Config.RequestStatus.Rework;
+    return Config.Status.Rework;
   }
   if (/approve/i.test(combined) || /complete/i.test(combined)) {
-    return Config.RequestStatus.Approved;
+    return Config.Status.Approved;
   }
   if (role.toLowerCase() === "mis coordinator") {
-    return Config.RequestStatus.Approved;
+    return Config.Status.Approved;
   }
   if (role.toLowerCase() === "initiator") {
     return /rework/i.test(comments) ? "Resubmit" : "Initiated";
