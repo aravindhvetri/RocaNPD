@@ -1,5 +1,8 @@
 import { SPComponentLoader } from "@microsoft/sp-loader";
-import { hideSharePointChrome, lockWebPartViewport } from "./hideSharePointChrome";
+import {
+  hideSharePointChrome,
+  lockWebPartViewport,
+} from "./hideSharePointChrome";
 import { injectRocaPrimeOverrides } from "./injectRocaPrimeOverrides";
 
 /**
@@ -16,7 +19,9 @@ const STYLE_URLS: readonly string[] = [
   "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
 ];
 
-export function loadApplicationStyles(rootElement?: HTMLElement): Promise<void> {
+export function loadApplicationStyles(
+  rootElement?: HTMLElement,
+): Promise<void> {
   hideSharePointChrome();
   if (rootElement) {
     lockWebPartViewport(rootElement);

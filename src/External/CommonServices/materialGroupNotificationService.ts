@@ -25,6 +25,13 @@ async function loadApproversMasterRows(
       Listname: Config.RocaMasterListNames.ApproversMaster,
       Select: APPROVERS_SELECT,
       Expand: APPROVERS_EXPAND,
+      Filter: [
+        {
+          FilterKey: "System/Title",
+          FilterValue: Config.NpdApproverSystems.NewProductDevelopment,
+          Operator: "eq",
+        },
+      ],
       Topcount: 5000,
     }) as Promise<Record<string, unknown>[]>,
   );
@@ -137,6 +144,11 @@ export async function fetchConsultantApproverInfo(
         {
           FilterKey: "IsDelete",
           FilterValue: "false",
+          Operator: "eq",
+        },
+        {
+          FilterKey: "System/Title",
+          FilterValue: Config.NpdApproverSystems.NewProductDevelopment,
           Operator: "eq",
         },
       ],

@@ -397,14 +397,54 @@ function formatExportMultiValue(values: string[]): string {
 type INpdItemDetailsExportRow = INpdItemDetailRecord & Record<string, unknown>;
 
 /**
+ * Item Details data-table field order. Export uses this so Excel matches the
+ * grid (Material Code, Material Description, CMA / Global code, then the rest).
+ * S.No, SAP Status, and Actions stay on screen only.
+ */
+const ITEM_DETAILS_TABLE_FIELD_ORDER: ReadonlyArray<
+  keyof INpdItemDetailRecord
+> = [
+  "materialCode",
+  "materialDescription",
+  "rocaGlobalCode",
+  "productGroupMg2",
+  "productCategoryMg3",
+  "productTypeMg4",
+  "productSourceMg5",
+  "colorMgp1a",
+  "productRangeMgp2a",
+  "productSubCategoryMgp3a",
+  "materialGroup",
+  "extMaterialGroup",
+  "productSegment",
+  "taxClassification",
+  "classNumberPcsName",
+  "hsnCode",
+  "weightKg",
+  "uom",
+];
+
+/**
  * Export Item Details with the same FieldLabels headers as Import,
- * and the shared Excel header style from exportService.
+ * in the Item Details table column order, and the shared Excel header style.
  */
 export function exportNpdItemDetailsToExcel(
   records: INpdItemDetailRecord[],
   _brand: string | null,
 ): void {
-  const columns: IExportColumn<INpdItemDetailsExportRow>[] = IMPORT_COLUMNS.map(
+  const columnsByField = new Map(
+    IMPORT_COLUMNS.map((column) => [column.field, column]),
+  );
+  const orderedColumns = ITEM_DETAILS_TABLE_FIELD_ORDER.map((field) =>
+    columnsByField.get(field),
+  ).filter((column): column is IImportColumn => column !== undefined);
+  IMPORT_COLUMNS.forEach((column) => {
+    if (!orderedColumns.includes(column)) {
+      orderedColumns.push(column);
+    }
+  });
+
+  const columns: IExportColumn<INpdItemDetailsExportRow>[] = orderedColumns.map(
     (column) => ({
       header: column.header,
       value: (row) => {

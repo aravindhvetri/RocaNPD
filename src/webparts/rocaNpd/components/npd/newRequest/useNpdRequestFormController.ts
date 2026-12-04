@@ -337,7 +337,7 @@ export function useNpdRequestFormController(
       profitCenterRequestKeyRef.current = requestKey;
       profitCenterConditionsKeyRef.current = "";
     }
-    if (otherDetailsReadOnly || !showOtherDetails || !recordReady) {
+    if (!showOtherDetails || !recordReady) {
       return;
     }
     if (
@@ -351,6 +351,35 @@ export function useNpdRequestFormController(
     }
 
     const current = (npdForm.otherDetails.profitCenter || "").trim();
+    // After SAP posting the field stays disabled. Keep a stored value.
+    // When SharePoint has none, show the same condition-based value as before.
+    if (otherDetailsReadOnly) {
+      if (current) {
+        return;
+      }
+      const storedOrDerived = resolveProfitCenterOptionValue(
+        deriveProfitCenterText({
+          brand: npdForm.generalInfo.brand,
+          materialType: npdForm.generalInfo.materialType,
+          plantSource: npdForm.generalInfo.plantSource,
+          mg3ByRow: itemRows
+            .filter(
+              (row) =>
+                Boolean(String(row.materialCode || "").trim()) ||
+                Boolean(String(row.materialDescription || "").trim()) ||
+                (row.productCategoryMg3 || []).some((value) =>
+                  Boolean(String(value || "").trim()),
+                ),
+            )
+            .map((row) => row.productCategoryMg3 || []),
+        }),
+        npdForm.profitCenterOptions,
+      );
+      if (storedOrDerived) {
+        dispatch(setNpdOtherDetailsProfitCenter(storedOrDerived));
+      }
+      return;
+    }
     const mg3ByRow = itemRows
       .filter(
         (row) =>
@@ -1435,7 +1464,14 @@ export function useNpdRequestFormController(
         dispatchWorkflowAction(action, remarks, {
           persistItems: true,
           items: toPersistableItemRecords(itemRows),
-          materialMasterCheckItems: mmDiff.changedRecords,
+          // Keep the grid S.No. changedRecords is only the new/edited subset,
+          // so its own index is not the Item Details row number.
+          materialMasterCheckItems: mmDiff.changedRecords.map(
+            (record, index) => ({
+              ...record,
+              line: mmDiff.changedLineNumbers[index],
+            }),
+          ),
         });
         return;
       }

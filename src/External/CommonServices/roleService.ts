@@ -104,6 +104,13 @@ export async function ensureApproversMasterRows(
         Listname: Config.RocaMasterListNames.ApproversMaster,
         Select: APPROVERS_SELECT,
         Expand: APPROVERS_EXPAND,
+        Filter: [
+          {
+            FilterKey: "System/Title",
+            FilterValue: ApproverSystems.NewProductDevelopment,
+            Operator: "eq",
+          },
+        ],
         Topcount: 5000,
       }) as Promise<Record<string, unknown>[]>,
   );

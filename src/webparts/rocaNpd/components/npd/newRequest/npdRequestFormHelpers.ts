@@ -157,6 +157,8 @@ export function fingerprintNpdItemDetailRow(row: INpdItemDetailRow): string {
 
 export interface INpdItemDetailsDiff {
   changedRecords: INpdItemDetailRecord[];
+  /** 1-based Item Details grid row (S.No) for each changedRecords entry. */
+  changedLineNumbers: number[];
   deletedSharePointIds: number[];
 }
 
@@ -177,21 +179,25 @@ export function diffNpdItemDetailRows(
 
   const currentSpIds = new Set<number>();
   const changedRecords: INpdItemDetailRecord[] = [];
+  const changedLineNumbers: number[] = [];
 
-  current.forEach((row) => {
+  current.forEach((row, index) => {
     if (isEmptyItemDetailRow(row)) {
       return;
     }
+    const gridLine = index + 1;
     if (row.sharePointId > 0) {
       currentSpIds.add(row.sharePointId);
       const prior = baselineBySpId.get(row.sharePointId);
       if (prior === undefined || prior !== fingerprintNpdItemDetailRow(row)) {
         changedRecords.push(toNpdItemDetailRecord(row));
+        changedLineNumbers.push(gridLine);
       }
       return;
     }
     // New row (no SharePoint Id yet).
     changedRecords.push(toNpdItemDetailRecord(row));
+    changedLineNumbers.push(gridLine);
   });
 
   const deletedSharePointIds: number[] = [];
@@ -201,7 +207,7 @@ export function diffNpdItemDetailRows(
     }
   });
 
-  return { changedRecords, deletedSharePointIds };
+  return { changedRecords, changedLineNumbers, deletedSharePointIds };
 }
 
 export function canEditNpdListRow(
