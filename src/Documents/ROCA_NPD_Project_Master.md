@@ -26,7 +26,7 @@ The system supports:
 ### 1.2 User Roles
 
 - [ ] Initiator
-- [ ] Vertical Head
+- [ ] VH-Marketing Manager
 - [ ] MIS Coordinator
 - [ ] Consultant
 - [ ] Admin
@@ -40,7 +40,7 @@ The system supports:
 - [ ] Role-based access to modules, screens and actions.
 - [ ] NPD request creation, submission and tracking.
 - [ ] New Material Group request creation, submission and tracking.
-- [ ] NPD workflow: Initiator → Vertical Head → MIS Coordinator → SAP Posting → Completed.
+- [ ] NPD workflow: Initiator → VH-Marketing Manager → MIS Coordinator → SAP Posting → Completed.
 - [ ] New Material Group workflow: Initiator → Consultant → Completed.
 - [ ] Rework handling at applicable workflow stages.
 - [ ] Rejection handling at applicable workflow stages.
@@ -63,7 +63,7 @@ Create / Save Draft
    ↓
 Submit Request
    ↓
-Vertical Head
+VH-Marketing Manager
    ├── Approve → MIS Coordinator
    ├── Rework → Initiator → Modify → Resubmit
    └── Reject → Permanently Closed
@@ -79,10 +79,10 @@ Vertical Head
 - [ ] Initiator creates NPD request.
 - [ ] Draft can be saved.
 - [ ] Request can be submitted.
-- [ ] Request routes to correct Vertical Head.
-- [ ] Vertical Head can Approve.
-- [ ] Vertical Head can Rework.
-- [ ] Vertical Head can Reject.
+- [ ] Request routes to correct VH-Marketing Manager.
+- [ ] VH-Marketing Manager can Approve.
+- [ ] VH-Marketing Manager can Rework.
+- [ ] VH-Marketing Manager can Reject.
 - [ ] Approved request routes to MIS Coordinator.
 - [ ] MIS Coordinator can review.
 - [ ] MIS Coordinator can edit Item Details.
@@ -192,7 +192,7 @@ Consultant
 - [ ] Approved requests are view-only.
 - [ ] Draft/Rework requests can be edited and resubmitted.
 
-## 6.2 Vertical Head
+## 6.2 VH-Marketing Manager
 
 - [ ] NPD Request – All Requests
 - [ ] NPD Request – Pending Approval
@@ -210,7 +210,7 @@ Consultant
 - [ ] NPD Request – Pending Approval
 - [ ] NPD Request – Approved Requests
 - [ ] Analytics & Reports – Reports
-- [ ] Can review requests approved by Vertical Head.
+- [ ] Can review requests approved by VH-Marketing Manager.
 - [ ] Can edit Item Details.
 - [ ] Can configure Other Details.
 - [ ] Can Post to SAP.
@@ -329,9 +329,9 @@ Examples:
 
 ### Rules
 - [ ] Initiator role displays Brand multi-select.
-- [ ] Vertical Head role displays Brand multi-select.
+- [ ] VH-Marketing Manager role displays Brand multi-select.
 - [ ] Brand is mandatory for Initiator.
-- [ ] Brand is mandatory for Vertical Head.
+- [ ] Brand is mandatory for VH-Marketing Manager.
 - [ ] MIS Coordinator hides Brand.
 - [ ] Consultant hides Brand.
 - [ ] One user can be mapped to multiple brands.
@@ -371,7 +371,7 @@ Examples:
 ## 8.2 Pending Approval
 
 - [ ] Display own requests in approval pipeline.
-- [ ] Vertical Head pending requests.
+- [ ] VH-Marketing Manager pending requests.
 - [ ] MIS Coordinator pending requests.
 - [ ] View-only.
 - [ ] No edit.
@@ -510,7 +510,7 @@ Examples:
 
 ---
 
-# 11. Vertical Head
+# 11. VH-Marketing Manager
 
 ## 11.1 Screens
 
@@ -539,7 +539,7 @@ Examples:
 ### Item Details
 
 - [ ] Same NPD item structure.
-- [ ] Read-only for Vertical Head.
+- [ ] Read-only for VH-Marketing Manager.
 
 ### Actions
 
@@ -561,7 +561,7 @@ Examples:
 
 - [ ] All Requests includes pending action.
 - [ ] All Requests includes requests already posted to SAP by self.
-- [ ] Pending Approval contains requests approved by Vertical Head and routed to self.
+- [ ] Pending Approval contains requests approved by VH-Marketing Manager and routed to self.
 - [ ] Approved Requests contains requests posted to SAP by self.
 
 ## 12.2 Request Detail & Action
@@ -745,8 +745,8 @@ Checklist:
 - [ ] Request ID generation.
 - [ ] Draft handling.
 - [ ] Submit handling.
-- [ ] Vertical Head identification.
-- [ ] Vertical Head routing.
+- [ ] VH-Marketing Manager identification.
+- [ ] VH-Marketing Manager routing.
 - [ ] Approve handling.
 - [ ] Rework handling.
 - [ ] Reject handling.
@@ -808,14 +808,14 @@ Checklist:
 # 19. Security / Permission Checklist
 
 - [ ] Initiator cannot access another Initiator's requests.
-- [ ] Vertical Head sees only mapped brand requests.
+- [ ] VH-Marketing Manager sees only mapped brand requests.
 - [ ] MIS Coordinator sees assigned requests.
 - [ ] Consultant sees assigned Material Group requests.
 - [ ] Admin sees all requests.
 - [ ] Initiator cannot Approve.
 - [ ] Initiator cannot Reject.
 - [ ] Initiator cannot perform approval actions.
-- [ ] Vertical Head cannot perform MIS Coordinator actions.
+- [ ] VH-Marketing Manager cannot perform MIS Coordinator actions.
 - [ ] MIS Coordinator cannot perform Consultant actions.
 - [ ] Consultant cannot access NPD actions.
 - [ ] Admin master-management permissions verified.
@@ -865,13 +865,13 @@ Checklist:
 
 ## Workflow Testing
 
-- [ ] Initiator → Vertical Head.
-- [ ] Vertical Head → MIS Coordinator.
+- [ ] Initiator → VH-Marketing Manager.
+- [ ] VH-Marketing Manager → MIS Coordinator.
 - [ ] MIS Coordinator → SAP.
 - [ ] MIS Coordinator → Completed.
-- [ ] Vertical Head → Initiator Rework.
+- [ ] VH-Marketing Manager → Initiator Rework.
 - [ ] MIS Coordinator → Initiator Rework.
-- [ ] Vertical Head → Reject.
+- [ ] VH-Marketing Manager → Reject.
 - [ ] MIS Coordinator → Reject.
 - [ ] Initiator → Consultant.
 - [ ] Consultant → Completed.
@@ -906,7 +906,7 @@ Checklist:
 
 - [ ] Admin UAT completed.
 - [ ] Initiator UAT completed.
-- [ ] Vertical Head UAT completed.
+- [ ] VH-Marketing Manager UAT completed.
 - [ ] MIS Coordinator UAT completed.
 - [ ] Consultant UAT completed.
 - [ ] NPD happy-path UAT.
@@ -1040,7 +1040,7 @@ Use this section to map every requirement to development and testing.
 - [ ] Draft.
 - [ ] Submit.
 
-## Phase 4 – Vertical Head
+## Phase 4 – VH-Marketing Manager
 
 - [ ] All Requests.
 - [ ] Pending Approval.
@@ -1176,7 +1176,7 @@ Use this section to map every requirement to development and testing.
 | Project Setup | Not Started |
 | Administration | Not Started |
 | NPD Initiator | Not Started |
-| Vertical Head | Not Started |
+| VH-Marketing Manager | Not Started |
 | MIS Coordinator | Not Started |
 | New Material Group | Not Started |
 | Consultant | Not Started |

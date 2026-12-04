@@ -7,9 +7,7 @@ import {
 } from "@microsoft/sp-property-pane";
 import { BaseClientSideWebPart } from "@microsoft/sp-webpart-base";
 import { IReadonlyTheme } from "@microsoft/sp-component-base";
-import {
-  loadApplicationStyles,
-} from "../../External/CommonServices/loadApplicationStyles";
+import { loadApplicationStyles } from "../../External/CommonServices/loadApplicationStyles";
 import { lockWebPartViewport } from "../../External/CommonServices/hideSharePointChrome";
 
 import * as strings from "RocaNpdWebPartStrings";

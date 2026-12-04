@@ -7,7 +7,7 @@ import {
 } from "./npdApprovalEmailTemplate";
 import { resolveNpdWebAbsoluteUrl } from "./npdAppUrl";
 import { getRocaLogoInlineAttachment } from "./npdEmailLogo";
-import { isVerticalHeadWorkflowRole } from "./npdWorkflowJsonService";
+import { isVhMarketingManagerWorkflowRole } from "./npdWorkflowJsonService";
 import SPServices from "./SPServices";
 
 export interface INpdNotificationPayload {
@@ -76,5 +76,5 @@ export async function sendNpdApprovalNotification(
 }
 
 export function shouldIncludeNpdEmailActions(role: string): boolean {
-  return isVerticalHeadWorkflowRole(role);
+  return isVhMarketingManagerWorkflowRole(role);
 }

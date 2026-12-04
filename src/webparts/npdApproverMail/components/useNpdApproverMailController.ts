@@ -18,7 +18,7 @@ import {
 } from "../../../External/CommonServices/networkConnectivity";
 import {
   getFirstPendingApproverRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
   resolveActorWorkflowRole,
   userCanActOnPendingWorkflow,
 } from "../../../External/CommonServices/npdWorkflowJsonService";
@@ -53,29 +53,29 @@ function getErrorMessage(error: unknown): string {
 }
 
 function defaultComments(action: NpdWorkflowAction): string {
-  if (action === "Approve") {
+  if (action === Config.ActionLabels.Approve) {
     return "Approved";
   }
-  if (action === "Reject") {
+  if (action === Config.ActionLabels.Reject) {
     return "Rejected";
   }
   return "Rework requested";
 }
 
-function getVerticalHeadStep(
+function getVhMarketingManagerStep(
   steps: INpdWorkflowStepJson[],
 ): INpdWorkflowStepJson | undefined {
-  return steps.find((step) => isVerticalHeadWorkflowRole(step.Role));
+  return steps.find((step) => isVhMarketingManagerWorkflowRole(step.Role));
 }
 
 function isTerminalRequestStatus(status: string): boolean {
   const normalized = status.trim().toLowerCase();
   return (
-    normalized === Config.RequestStatus.Rework.toLowerCase() ||
+    normalized === Config.Status.Rework.toLowerCase() ||
     normalized === "in rework" ||
-    normalized === Config.RequestStatus.Rejected.toLowerCase() ||
-    normalized === Config.RequestStatus.Approved.toLowerCase() ||
-    normalized === Config.RequestStatus.Completed.toLowerCase()
+    normalized === Config.Status.Rejected.toLowerCase() ||
+    normalized === Config.Status.Approved.toLowerCase() ||
+    normalized === Config.Status.Completed.toLowerCase()
   );
 }
 
@@ -180,7 +180,7 @@ export function resolveNpdApproverMailDeniedMessage(params: {
 }
 
 /**
- * Email Approve/Rework/Reject is for Vertical Head. Once VH has acted (or the
+ * Email Approve/Rework/Reject is for VH-Marketing Manager. Once VH has acted (or the
  * request is terminal / past VH), the email action must not be offered again.
  * Based on live request Status + WorkFlowJSON — not on URL alone.
  */
@@ -191,7 +191,7 @@ export function isNpdEmailActionAlreadyCompleted(
     return true;
   }
 
-  const vhStep = getVerticalHeadStep(request.WorkflowSteps);
+  const vhStep = getVhMarketingManagerStep(request.WorkflowSteps);
   if (vhStep && isTerminalWorkflowStatus(vhStep.Status)) {
     return true;
   }
@@ -201,19 +201,19 @@ export function isNpdEmailActionAlreadyCompleted(
     return true;
   }
 
-  return !isVerticalHeadWorkflowRole(pendingRole);
+  return !isVhMarketingManagerWorkflowRole(pendingRole);
 }
 
 export function getNpdApproverMailPageTitle(
   action: NpdWorkflowAction | null,
 ): string {
-  if (action === "Approve") {
+  if (action === Config.ActionLabels.Approve) {
     return "Approve NPD Request";
   }
-  if (action === "Reject") {
+  if (action === Config.ActionLabels.Reject) {
     return "Reject NPD Request";
   }
-  if (action === "Rework") {
+  if (action === Config.ActionLabels.Rework) {
     return "Rework NPD Request";
   }
   return "NPD Approver Action";
@@ -222,10 +222,10 @@ export function getNpdApproverMailPageTitle(
 export function getNpdApproverMailSubtitle(
   action: NpdWorkflowAction | null,
 ): string {
-  if (action === "Approve") {
+  if (action === Config.ActionLabels.Approve) {
     return "Approving this NPD request. Comments are saved as Approved.";
   }
-  if (action === "Reject" || action === "Rework") {
+  if (action === Config.ActionLabels.Reject || action === Config.ActionLabels.Rework) {
     return "Confirm the email action for this NPD request. Comments are required and saved to Approver Comments.";
   }
   return "Confirm the email action for this NPD request.";
@@ -277,7 +277,7 @@ export function useNpdApproverMailController(
   const isSubmittedRef = React.useRef(false);
 
   const action = urlParams.action;
-  const commentsRequired = action === "Reject" || action === "Rework";
+  const commentsRequired = action === Config.ActionLabels.Reject || action === Config.ActionLabels.Rework;
 
   const submitAction = React.useCallback(
     (
@@ -416,7 +416,7 @@ export function useNpdApproverMailController(
           return;
         }
 
-        if (action === "Approve") {
+        if (action === Config.ActionLabels.Approve) {
           if (approveStartedRef.current) {
             return;
           }

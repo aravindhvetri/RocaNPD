@@ -147,30 +147,22 @@ async function readLookupItems(
 }
 
 async function readLookupItemsResilient(): Promise<Record<string, unknown>[]> {
-  const attempts: Array<{ select: string; filterActive: boolean }> = [
-    { select: SELECT_FIELDS, filterActive: true },
-    { select: SELECT_FIELDS_WITHOUT_TYPE_ID_PATH, filterActive: true },
-    { select: SELECT_FIELDS_WITHOUT_TYPE_ID_PATH, filterActive: false },
-  ];
-
-  let lastError: unknown;
-
-  for (const attempt of attempts) {
+  try {
+    return await readLookupItems(SELECT_FIELDS, true);
+  } catch {
     try {
-      const rows = await readLookupItems(attempt.select, attempt.filterActive);
-      if (rows.length || !attempt.filterActive) {
-        return rows;
+      return await readLookupItems(SELECT_FIELDS_WITHOUT_TYPE_ID_PATH, true);
+    } catch (filteredError) {
+      try {
+        return await readLookupItems(
+          SELECT_FIELDS_WITHOUT_TYPE_ID_PATH,
+          false,
+        );
+      } catch {
+        throw filteredError;
       }
-    } catch (error) {
-      lastError = error;
     }
   }
-
-  if (lastError) {
-    throw lastError;
-  }
-
-  return [];
 }
 
 export async function fetchActiveLookups(): Promise<ILookup[]> {

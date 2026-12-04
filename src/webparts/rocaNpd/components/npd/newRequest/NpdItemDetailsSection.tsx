@@ -63,7 +63,7 @@ const NpdItemDetailsSection: React.FC<INpdItemDetailsSectionProps> = ({
   const [first, setFirst] = React.useState(0);
   const showPaginator = rows.length > pageSize;
   const sectionRef = React.useRef<HTMLDivElement>(null);
-  const allowDeleteRows = rows.length > 1;
+  const allowDeleteRows = rows.length > 1 && !hideImportAndBulkDelete;
 
   React.useEffect(() => {
     const maxFirst =
@@ -250,6 +250,9 @@ const NpdItemDetailsSection: React.FC<INpdItemDetailsSectionProps> = ({
     showSapStatus,
     onFieldChange: handleFieldChange,
   });
+  const tableColumns = hideImportAndBulkDelete
+    ? columns.filter((column) => column.field !== "actions")
+    : columns;
 
   const hasExportableRows = rows.some((row) => !isEmptyItemDetailRow(row));
 
@@ -270,13 +273,15 @@ const NpdItemDetailsSection: React.FC<INpdItemDetailsSectionProps> = ({
     exportButton
   ) : (
     <>
-      <Button
-        label={Config.Add}
-        icon="pi pi-plus"
-        size="xs"
-        className={styles.headerAddButton}
-        onClick={() => handleAddItem()}
-      />
+      {!hideImportAndBulkDelete ? (
+        <Button
+          label={Config.Add}
+          icon="pi pi-plus"
+          size="xs"
+          className={styles.headerAddButton}
+          onClick={() => handleAddItem()}
+        />
+      ) : null}
       {!hideImportAndBulkDelete ? (
         <Button
           label={Config.Import}
@@ -312,7 +317,7 @@ const NpdItemDetailsSection: React.FC<INpdItemDetailsSectionProps> = ({
         <NpdItemDetailsActionsContext.Provider value={actionsContextValue}>
           <DataTable<INpdItemDetailRow>
             value={rows}
-            columns={columns}
+            columns={tableColumns}
             loading={false}
             dataKey="id"
             paginator={showPaginator}

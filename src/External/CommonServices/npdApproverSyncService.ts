@@ -1,11 +1,11 @@
-import { Config, RequestStatus } from "./Config";
+import { Config, Status } from "./Config";
 import type { INpdWorkflowStepJson } from "./Interface";
 import {
   fetchNpdApproverAssignmentRows,
   getEmailsForNpdApproverSync,
 } from "./npdApproverAssignmentService";
 import {
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
   parseWorkflowJson,
   stringifyWorkflowJson,
 } from "./npdWorkflowJsonService";
@@ -15,12 +15,12 @@ import SPServices from "./SPServices";
 
 /** Approver roles refreshed from ApproversMaster. Initiator is never rewritten. */
 const SYNC_ROLES = [
-  Config.Roles.VerticalHead,
+  Config.Roles.VhMarketingManager,
   Config.Roles.MisCoordinator,
   Config.Roles.Consultant,
 ] as const;
 
-const SYNC_STATUSES = [RequestStatus.Pending, RequestStatus.Rework] as const;
+const SYNC_STATUSES = [Status.Pending, Status.Rework] as const;
 
 let syncInFlight: Promise<void> | null = null;
 
@@ -56,8 +56,8 @@ export function replaceWorkflowRoleEmails(
   const matches = steps
     .map((step, index) => ({ step, index }))
     .filter(({ step }) =>
-      isVerticalHeadWorkflowRole(role)
-        ? isVerticalHeadWorkflowRole(step.Role)
+      isVhMarketingManagerWorkflowRole(role)
+        ? isVhMarketingManagerWorkflowRole(step.Role)
         : step.Role.trim().toLowerCase() === roleKey,
     );
 
@@ -73,9 +73,9 @@ export function replaceWorkflowRoleEmails(
   const statuses = matches.map(({ step }) => step.Status);
   const pendingStatus = statuses.find((status) => isPendingStepStatus(status));
   const fallbackStatus = statuses[statuses.length - 1] ?? "";
-  // Migrate legacy "Vertical Head" label to VH-Marketing Manager on sync write.
-  const roleLabel = isVerticalHeadWorkflowRole(role)
-    ? Config.Roles.VerticalHead
+  // Persist the current VH-Marketing Manager label on sync write.
+  const roleLabel = isVhMarketingManagerWorkflowRole(role)
+    ? Config.Roles.VhMarketingManager
     : matches[0].step.Role;
 
   const replacement: INpdWorkflowStepJson[] = emails.map((email, index) => ({
@@ -125,8 +125,8 @@ export function syncWorkflowStepsFromApproverMaster(
 
   SYNC_ROLES.forEach((role) => {
     const roleSteps = current.filter((step) =>
-      isVerticalHeadWorkflowRole(role)
-        ? isVerticalHeadWorkflowRole(step.Role)
+      isVhMarketingManagerWorkflowRole(role)
+        ? isVhMarketingManagerWorkflowRole(step.Role)
         : step.Role.trim().toLowerCase() === role.toLowerCase(),
     );
     // Only refresh roles that still have a Pending step. Never overwrite

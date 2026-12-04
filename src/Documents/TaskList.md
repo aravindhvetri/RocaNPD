@@ -16,7 +16,7 @@
 | Phase 3 — Security & Role Management | 18 | 17 | In Progress |
 | Phase 4 — Admin Module | 89 | 84 | In Progress |
 | Phase 5 — NPD Initiator Module | 62 | 61 | In Progress |
-| Phase 6 — NPD Vertical Head Module | 23 | 23 | Complete |
+| Phase 6 — NPD VH-Marketing Manager Module | 23 | 23 | Complete |
 | Phase 7 — NPD MIS Coordinator Module | 37 | 37 | Complete |
 | Phase 8 — Material Group Initiator Module | 22 | 22 | Complete |
 | Phase 9 — Material Group Consultant Module | 22 | 22 | Complete |
@@ -38,7 +38,7 @@
 
 - [ ] **T-0001** Read and confirm Functional Requirement Document (`ROCA_NPD_Project_Master.md`)
 - [ ] **T-0002** Confirm project scope and all modules (NPD, Material Group, Admin, Reports)
-- [ ] **T-0003** Confirm five user roles (Initiator, Vertical Head, MIS Coordinator, Consultant, Admin)
+- [ ] **T-0003** Confirm five user roles (Initiator, VH-Marketing Manager, MIS Coordinator, Consultant, Admin)
 - [ ] **T-0004** Confirm NPD workflow (Initiator → VH → MIS → SAP → Completed)
 - [ ] **T-0005** Confirm New Material Group workflow (Initiator → Consultant → Completed)
 - [ ] **T-0006** Confirm rework and rejection rules (permanent close on reject)
@@ -182,7 +182,7 @@ Per **`ProjectStandards.md` Section 5** — one folder per control; feature modu
 - [x] **T-0303** Implement Admin group membership check (`SharePointGroups.Admins`)
 - [x] **T-0304** Implement role resolution from ROCA `ApproversMaster` (expand `Role/Title`, match `Users`)
 - [x] **T-0304a** ApproversMaster Select includes `IsDelete`; exclude deleted rows via `isDeletedApproverRow`
-- [x] **T-0305** Implement brand mapping for Initiator and Vertical Head (and other mapped roles)
+- [x] **T-0305** Implement brand mapping for Initiator and VH-Marketing Manager (and other mapped roles)
 - [x] **T-0306** Store assigned roles + brands in Redux `appSlice` (multi-role union, no override)
 - [x] **T-0307** Implement role-based navigation filtering (`filterNavigationByRoles`)
 - [x] **T-0307a** Multi-role nav sections + list scoping via `?as=` (`getNpdViewScope` / `getMgViewScope` / `canViewRequest`)
@@ -190,10 +190,10 @@ Per **`ProjectStandards.md` Section 5** — one folder per control; feature modu
 - [x] **T-0309** Implement role-based action helpers (`hasPermission`, `canActOnNpdBrand`)
 - [x] **T-0310** Block unauthorized URL / page access (`/unauthorized`)
 - [x] **T-0311** Initiator access rules encoded (`includeOwn` + initiator brands; cannot approve/reject)
-- [x] **T-0312** Vertical Head brand-scoped access encoded (`npdVerticalHeadBrands`)
+- [x] **T-0312** VH-Marketing Manager brand-scoped access encoded (`npdVhMarketingManagerBrands`)
 - [x] **T-0313** MIS Coordinator assigned-request access encoded (brand filter when mapped; otherwise module-wide)
 - [x] **T-0314** Consultant Material Group access only (NPD nav/routes hidden; MG actions only)
-- [x] **T-0315** On login, sync ApproversMaster (System = New Product Development) into Pending/Rework `NPD_Request.WorkFlowJSON` — Vertical Head by Brand; MIS Coordinator and Consultant without Brand; other statuses untouched
+- [x] **T-0315** On login, sync ApproversMaster (System = New Product Development) into Pending/Rework `NPD_Request.WorkFlowJSON` — VH-Marketing Manager by Brand; MIS Coordinator and Consultant without Brand; other statuses untouched
 - [x] **T-0316** New NPD Request / New Material Group always reset create form state (clear prior View/Edit data without requiring Cancel)
 
 ---
@@ -368,7 +368,7 @@ Plant Master, Role, and Approver Configuration are maintained on the **ROCA site
 - [x] **T-0517** Implement Import items (Excel) — required FieldLabels validated on select/drop; header mapping is trim + lowercase + whitespace-insensitive so template columns match Item Details fields; up to 200 rows
 - [x] **T-0517a** Item Details Excel import: Weight / Min. Qty reject invalid numeric cells; text fields reject special characters (shared `importService` validators; validation popup with row + field)
 - [x] **T-0518** Implement Total Item Lines counter in section footer
-- [x] **T-0519** Implement Cancel / Back, Save Draft + Submit Request buttons — Save Draft persists header + items (`Status=Draft`); Submit generates Request ID and routes to Vertical Head; Cancel/Back returns to the source list via `from`
+- [x] **T-0519** Implement Cancel / Back, Save Draft + Submit Request buttons — Save Draft persists header + items (`Status=Draft`); Submit generates Request ID and routes to VH-Marketing Manager; Cancel/Back returns to the source list via `from`
 - [x] **T-0519b** MIS-added Item Details rows stay opaque yellow on scroll; normal row hover is light; after any SAP post, Import and Bulk Delete hide and a posted row’s Actions cell shows “-”
 
 ### 5.3 NPD Form Validation
@@ -404,7 +404,7 @@ Plant Master, Role, and Approver Configuration are maintained on the **ROCA site
 
 ---
 
-## Phase 6 — NPD Vertical Head Module
+## Phase 6 — NPD VH-Marketing Manager Module
 
 - [x] **T-0601** Implement VH All Requests table (brand-scoped)
 - [x] **T-0602** Implement VH Pending Approval table (counter + search)
@@ -417,7 +417,7 @@ Plant Master, Role, and Approver Configuration are maintained on the **ROCA site
 - [x] **T-0608** Update request status and route to MIS on Approve
 - [x] **T-0609** Route Rework back to Initiator with comments
 - [x] **T-0610** Set Rejected status (permanently closed) on Reject
-- [x] **T-0611** Implement `verticalHeadAction` thunk in npdSlice — `applyNpdWorkflowAction`
+- [x] **T-0611** Implement `applyNpdWorkflowAction` thunk in npdSlice
 - [x] **T-0612** Verify VH cannot access Material Group module (route/nav gated to NPD system)
 - [x] **T-0613** Verify VH cannot perform MIS Coordinator actions (permission + Other Details/`?as=` gates)
 - [x] **T-0614** Verify brand-scoped data filtering
@@ -455,7 +455,7 @@ Plant Master, Role, and Approver Configuration are maintained on the **ROCA site
 - [x] **T-0717** Inline Approver Remarks (no popup) + Audit Log from `NPD_ApproverComments` (MG pattern)
 - [x] **T-0717a** NPD Audit Log chronological order + UI-only Pending approvers from WorkflowJSON (replaced by ApproverComments when actioned)
 - [x] **T-0718** Fix MIS Rework/Reject: update `NPD_Request` Status/WorkFlowJSON + write Approver Comments; no Item-added overlay
-- [x] **T-0719** Highlight only MIS Coordinator-added rows in NPD Item Details (yellow background `#fefce8` + amber accent `#eab308`); persist across views for Initiator and Vertical Head; Initiator-added rows are never highlighted
+- [x] **T-0719** Highlight only MIS Coordinator-added rows in NPD Item Details (yellow background `#fefce8` + amber accent `#eab308`); persist across views for Initiator and VH-Marketing Manager; Initiator-added rows are never highlighted
 - [x] **T-0720** Other Details: show only in MIS Coordinator module (`?as=`) until Approved; after Post to SAP / Approved show in all modules; dual-role VH+MIS must not see Other Details in VH module
 - [x] **T-0721** NPD Item Details: MIS Coordinator-added rows display first in the DataTable; remaining Initiator rows keep Id ascending order
 - [x] **T-0721a** NPD Item Details soft-delete via `IsDeleted=true` (no recycle); all Item Details fetches filter `IsDeleted=false` so deleted lines never reappear for VH / Initiator / MIS
@@ -532,7 +532,7 @@ Plant Master, Role, and Approver Configuration are maintained on the **ROCA site
 - [x] **T-1002** Implement NPD Request ID generation (`NPD-YYYY-###`)
 - [x] **T-1003** Implement NPD Draft save handling — General Information → `NPD_Request` with `WorkFlowJSON`
 - [x] **T-1003a** Empty Title on spAddItem for NPD_Request (Drafts), NPD_ApproverComments, NPD_MaterialGroupAuditLogs; existing Request ID generation logic preserved on submit
-- [x] **T-1004** Implement NPD Submit → route to Vertical Head
+- [x] **T-1004** Implement NPD Submit → route to VH-Marketing Manager
 - [x] **T-1005** Implement VH Approve → route to MIS Coordinator
 - [x] **T-1006** Implement VH / MIS Rework → route to Initiator
 - [x] **T-1007** Implement VH / MIS Reject → permanently closed
@@ -638,7 +638,7 @@ Plant Master, Role, and Approver Configuration are maintained on the **ROCA site
 
 - [ ] **T-1601** UAT — Admin master data management
 - [ ] **T-1602** UAT — Initiator NPD creation, draft, submit, rework, resubmit
-- [ ] **T-1603** UAT — Vertical Head approve, rework, reject
+- [ ] **T-1603** UAT — VH-Marketing Manager approve, rework, reject
 - [ ] **T-1604** UAT — MIS Coordinator SAP configuration and Post to SAP
 - [ ] **T-1605** UAT — Material Master auto-population after NPD completion
 - [ ] **T-1606** UAT — Initiator Material Group creation and submission

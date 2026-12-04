@@ -46,7 +46,7 @@ export const SapMaterialMasterQuantityFields = ["gross_wt", "net_weight"] as con
 /**
  * Trims a value to the documented CHAR length.
  * When the stored label is longer than the SAP code (for example
- * "Finished Product - 6000"), the trailing code is used if it fits.
+ * "Own Manufacture Products - 6000"), the trailing code is used if it fits.
  */
 export function fitSapChar(
   value: string,

@@ -80,7 +80,7 @@ const npdFormSlice = createSlice({
       if (typeof action.payload.requestTitle === "string") {
         state.requestTitle = action.payload.requestTitle.trim() || null;
       }
-      state.requestStatus = "Draft";
+      state.requestStatus = Config.Status.Draft;
     },
     resetNpdFormState(state) {
       state.requestId = null;

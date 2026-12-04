@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Toast as PrimeToast } from "primereact/toast";
+import { Config } from "../../../../../External/CommonServices/Config";
 import { isArmaniOrLaufenBrand } from "../../../../../External/CommonServices/npdFormDataService";
 import { exportNpdItemDetailsToExcel } from "../../../../../External/CommonServices/npdItemDetailsImportService";
 import { isNpdRequestIdTitle } from "../../../../../External/CommonServices/npdRequestIdService";
@@ -167,12 +168,15 @@ const NpdRequestForm: React.FC = () => {
           // Rework, or Draft saved after Rework (already has NPD Request ID).
           (npdForm.requestStatus || "").trim().toLowerCase() === "rework" ||
           (npdForm.requestStatus || "").trim().toLowerCase() === "in rework" ||
-          ((npdForm.requestStatus || "").trim().toLowerCase() === "draft" &&
+          ((npdForm.requestStatus || "").trim().toLowerCase() ===
+            Config.Status.Draft.toLowerCase() &&
             isNpdRequestIdTitle(npdForm.requestTitle || ""))
         }
         showSaveDraft={
-          (npdForm.requestStatus || "").trim().toLowerCase() !== "rework" &&
-          (npdForm.requestStatus || "").trim().toLowerCase() !== "in rework"
+          (npdForm.requestStatus || "").trim().toLowerCase() !==
+            Config.Status.Rework.toLowerCase() &&
+          (npdForm.requestStatus || "").trim().toLowerCase() !==
+            Config.FieldLabels.InReworkCard.toLowerCase()
         }
         hideMisRejectRework={
           footerMode === "mis-pending" && hasAnyItemPostedToSap
@@ -180,9 +184,9 @@ const NpdRequestForm: React.FC = () => {
         onCancel={handleCancel}
         onSaveDraft={handleSaveDraft}
         onSubmit={handleSubmit}
-        onApprove={() => requestAction("Approve")}
-        onRework={() => requestAction("Rework")}
-        onReject={() => requestAction("Reject")}
+        onApprove={() => requestAction(Config.ActionLabels.Approve)}
+        onRework={() => requestAction(Config.ActionLabels.Rework)}
+        onReject={() => requestAction(Config.ActionLabels.Reject)}
       />
       <NpdItemDetailsImport
         visible={importVisible}

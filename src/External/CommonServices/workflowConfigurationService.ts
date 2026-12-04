@@ -7,7 +7,6 @@ import {
   getActiveRecordCreatePayload,
   getActiveRecordFilters,
   getSoftDeletePayload,
-  isActiveRecord,
   SOFT_DELETE_FIELD,
 } from "./softDelete";
 import SPServices from "./SPServices";
@@ -35,7 +34,7 @@ export async function fetchActiveWorkflowSteps(): Promise<IWorkflowConfigStep[]>
     Orderbydecorasc: false,
   })) as Record<string, unknown>[];
 
-  return rows.map(mapWorkflowStep).filter(isActiveRecord);
+  return rows.map(mapWorkflowStep);
 }
 
 /**

@@ -32,23 +32,31 @@ function setCachedWriteSchema(value: IAuditWriteSchema | null): void {
 
 export function formatAuditAction(action: string): string {
   const a = (action || "").trim().toLowerCase();
-  if (a === "approve" || a === "approved") {
-    return "Approved";
+  if (
+    a === Config.ActionLabels.Approve.toLowerCase() ||
+    a === Config.Status.Approved.toLowerCase()
+  ) {
+    return Config.Status.Approved;
   }
   if (a === "reject" || a === "rejected") {
-    return Config.MaterialGroupStatus.Rejected;
+    return Config.Status.Rejected;
   }
   if (a === "rework" || a === "in rework") {
-    return Config.MaterialGroupStatus.Rework;
+    return Config.Status.Rework;
   }
   if (a === "resubmit" || a === "resubmitted") {
-    return "Resubmit";
+    return Config.AuditActions.Resubmit;
   }
-  if (a === "initiated" || a === "initiate" || a === "submit" || a === "submitted") {
-    return "Initiated";
+  if (
+    a === Config.AuditActions.Initiated.toLowerCase() ||
+    a === "initiate" ||
+    a === "submit" ||
+    a === "submitted"
+  ) {
+    return Config.AuditActions.Initiated;
   }
   if (a === "complete" || a === "completed") {
-    return Config.MaterialGroupStatus.Completed;
+    return Config.Status.Completed;
   }
   return action || "";
 }
@@ -60,25 +68,27 @@ function resolveActionFromTitle(
 ): string {
   const combined = `${title} ${comments}`;
   if (/reject/i.test(combined)) {
-    return Config.MaterialGroupStatus.Rejected;
+    return Config.Status.Rejected;
   }
   if (/resubmit/i.test(combined)) {
-    return "Resubmit";
+    return Config.AuditActions.Resubmit;
   }
   if (/initiat/i.test(combined)) {
-    return "Initiated";
+    return Config.AuditActions.Initiated;
   }
   if (/rework/i.test(combined)) {
-    return Config.MaterialGroupStatus.Rework;
+    return Config.Status.Rework;
   }
   if (/complete/i.test(combined) || /approve/i.test(combined)) {
-    return Config.MaterialGroupStatus.Completed;
+    return Config.Status.Completed;
   }
   if (role.toLowerCase() === "initiator") {
-    return /rework/i.test(comments) ? "Resubmit" : "Initiated";
+    return /rework/i.test(comments)
+      ? Config.AuditActions.Resubmit
+      : Config.AuditActions.Initiated;
   }
   if (role.toLowerCase() === "consultant") {
-    return Config.MaterialGroupStatus.Completed;
+    return Config.Status.Completed;
   }
   return title || "—";
 }
@@ -94,20 +104,16 @@ function mapAuditRow(row: Record<string, unknown>): IMaterialGroupAuditLogRow {
     | { Title?: string; EMail?: string; Email?: string }
     | undefined;
   const emails = extractPersonEmails(userField);
-  const actionedBy =
-    String(person?.Title || "").trim() ||
-    emails[0] ||
-    "—";
+  const actionedBy = String(person?.Title || "").trim() || emails[0] || "—";
   const actionedByEmail =
-    emails[0] ||
-    String(person?.EMail || person?.Email || "").trim();
+    emails[0] || String(person?.EMail || person?.Email || "").trim();
 
   const rawAction = String(
     row.Action ??
-    row.ApproverAction ??
-    row.ActionTaken ??
-    row[FIELDS.Title] ??
-    ""
+      row.ApproverAction ??
+      row.ActionTaken ??
+      row[FIELDS.Title] ??
+      "",
   ).trim();
 
   let resolvedStatus = "";
@@ -133,19 +139,21 @@ function mapAuditRow(row: Record<string, unknown>): IMaterialGroupAuditLogRow {
     actionVia:
       String(
         row[FIELDS.ActionVia] ??
-        row.ActionVia ??
-        row.Action_x0020_Via ??
-        row["Action_x0020_Via"] ??
-        row.Action_x0020_via ??
-        row["Action_x0020_via"] ??
-        row.actionVia ??
-        row.Actionvia ??
-        row.Action_Via ??
-        row.Via ??
-        row.ActionSource ??
-        ""
+          row.ActionVia ??
+          row.Action_x0020_Via ??
+          row["Action_x0020_Via"] ??
+          row.Action_x0020_via ??
+          row["Action_x0020_via"] ??
+          row.actionVia ??
+          row.Actionvia ??
+          row.Action_Via ??
+          row.Via ??
+          row.ActionSource ??
+          "",
       ).trim() ||
-      (String(row[FIELDS.Role] ?? row.Role ?? "").trim().toLowerCase() === "initiator" ||
+      (String(row[FIELDS.Role] ?? row.Role ?? "")
+        .trim()
+        .toLowerCase() === "initiator" ||
       resolvedStatus.toLowerCase() === "initiated" ||
       resolvedStatus.toLowerCase() === "resubmit"
         ? "System"
@@ -266,10 +274,10 @@ export async function addMaterialGroupAuditLog(
 ): Promise<void> {
   const isInitiator =
     (payload.role || "").trim().toLowerCase() === "initiator" ||
-    payload.action === "Initiated" ||
-    payload.action === "Resubmit";
+    payload.action === Config.AuditActions.Initiated ||
+    payload.action === Config.AuditActions.Resubmit;
   const defaultComments =
-    payload.action === "Resubmit"
+    payload.action === Config.AuditActions.Resubmit
       ? "Request resubmitted"
       : isInitiator
         ? "Request initiated"
@@ -295,7 +303,8 @@ export async function addMaterialGroupAuditLog(
       // Title must remain empty (list standard).
       [FIELDS.Title]: "",
       [FIELDS.Comments]: comments,
-      [FIELDS.MaterialGroupRequestsId]: schema.formatRequestId(requestListItemId),
+      [FIELDS.MaterialGroupRequestsId]:
+        schema.formatRequestId(requestListItemId),
       // Action column stores Approved / Rejected / Completed / etc.
       [FIELDS.Action]: targetAction,
     };
@@ -303,9 +312,8 @@ export async function addMaterialGroupAuditLog(
       requestJson[FIELDS.Role] = payload.role;
     }
     if (consultantUserId > 0) {
-      requestJson[FIELDS.ConsultantId] = schema.formatConsultantId(
-        consultantUserId,
-      );
+      requestJson[FIELDS.ConsultantId] =
+        schema.formatConsultantId(consultantUserId);
     }
     // Prefer discovered ActionVia field name; fall back to Config internal name.
     requestJson[schema.actionViaField || FIELDS.ActionVia] = targetVia;
@@ -440,7 +448,6 @@ export async function fetchMaterialGroupAuditLogs(
       ],
       Orderby: "Created",
       Orderbydecorasc: false,
-      Topcount: 500,
     })) as Record<string, unknown>[];
 
     return rows
@@ -483,14 +490,18 @@ export async function fetchMaterialGroupAuditLogs(
         );
       } catch {
         try {
-          return await tryFetch(FIELDS.MaterialGroupRequestsId, undefined, [
-            "Id",
-            FIELDS.Title,
-            FIELDS.Comments,
-            FIELDS.Role,
-            FIELDS.ActionVia,
-            "Created",
-          ].join(","));
+          return await tryFetch(
+            FIELDS.MaterialGroupRequestsId,
+            undefined,
+            [
+              "Id",
+              FIELDS.Title,
+              FIELDS.Comments,
+              FIELDS.Role,
+              FIELDS.ActionVia,
+              "Created",
+            ].join(","),
+          );
         } catch (error) {
           console.warn("Could not load Material Group audit logs:", error);
           return [];
@@ -509,8 +520,8 @@ export async function fetchMgTerminalConsultantEmailsByRequestId(): Promise<
   Map<number, string[]>
 > {
   const result = new Map<number, string[]>();
-  const completed = Config.MaterialGroupStatus.Completed.toLowerCase();
-  const rejected = Config.MaterialGroupStatus.Rejected.toLowerCase();
+  const completed = Config.Status.Completed.toLowerCase();
+  const rejected = Config.Status.Rejected.toLowerCase();
 
   const tryLoad = async (
     select: string,
