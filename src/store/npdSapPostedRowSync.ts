@@ -134,13 +134,14 @@ export function withSapPostedRow<T extends { sharePointId: number; sapPosted?: b
     return rows;
   }
 
-  let changed = false;
-  const next = rows.map((row) => {
-    if (Number(row.sharePointId) !== target || row.sapPosted === true) {
-      return row;
-    }
-    changed = true;
-    return { ...row, sapPosted: true };
-  });
-  return changed ? next : rows;
+  const index = rows.findIndex((row) => Number(row.sharePointId) === target);
+  if (index < 0 || rows[index].sapPosted === true) {
+    return rows;
+  }
+
+  const postedRow = { ...rows[index], sapPosted: true };
+  const others = rows.filter((_, rowIndex) => rowIndex !== index);
+  const posted = others.filter((row) => row.sapPosted === true);
+  const pending = others.filter((row) => row.sapPosted !== true);
+  return [...pending, ...posted, postedRow];
 }

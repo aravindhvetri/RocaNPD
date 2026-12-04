@@ -1,3 +1,4 @@
+import { Config } from "../../../External/CommonServices/Config";
 import * as React from "react";
 import type { WebPartContext } from "@microsoft/sp-webpart-base";
 import type { Toast as PrimeToast } from "primereact/toast";
@@ -37,9 +38,9 @@ const NpdApproverMailApp: React.FC<INpdApproverMailAppProps> = ({
         );
       },
       onValidationError: (actingOn, message) => {
-        if (actingOn === "Rework") {
+        if (actingOn === Config.ActionLabels.Rework) {
           showReworkToast(toastRef, message, "Validation");
-        } else if (actingOn === "Reject") {
+        } else if (actingOn === Config.ActionLabels.Reject) {
           showRejectToast(toastRef, message, "Validation");
         } else {
           showApproveToast(toastRef, message, "Validation");

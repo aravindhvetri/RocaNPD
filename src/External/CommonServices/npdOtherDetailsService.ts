@@ -80,7 +80,7 @@ export function resolveMisExpImpGroup(
 }
 
 /**
- * Own Manufacture Products (and legacy Finished Products) → Plant/Source code.
+ * Own Manufacture Products → Plant/Source code.
  * Traded Products → CCWH.
  */
 export function resolveMisPlantCode(
@@ -112,7 +112,7 @@ export function resolveMisValuationClass(
   const plant = (plantSource || "").trim().toLowerCase();
 
   if (isOwnManufactureProductsMaterialType(type)) {
-    return NpdValuationClasses.FinishedProduct;
+    return NpdValuationClasses.OwnManufactureProducts;
   }
 
   if (type === NpdMaterialTypes.TradedProducts) {

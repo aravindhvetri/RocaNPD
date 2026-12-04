@@ -25,6 +25,13 @@ async function loadApproversMasterRows(
       Listname: Config.RocaMasterListNames.ApproversMaster,
       Select: APPROVERS_SELECT,
       Expand: APPROVERS_EXPAND,
+      Filter: [
+        {
+          FilterKey: "System/Title",
+          FilterValue: Config.NpdApproverSystems.NewProductDevelopment,
+          Operator: "eq",
+        },
+      ],
       Topcount: 5000,
     }) as Promise<Record<string, unknown>[]>,
   );
@@ -127,18 +134,28 @@ export async function fetchConsultantApproverInfo(
   contextSiteUrl?: string,
 ): Promise<IConsultantApproverInfo | null> {
   try {
-    const rows = await loadApproversMasterRows(contextSiteUrl);
+    const rocaSiteUrl = requireRocaMasterSiteUrl(contextSiteUrl);
+    const rows = (await SPServices.getAnotherSPReadItems({
+      SiteUrl: rocaSiteUrl,
+      Listname: Config.RocaMasterListNames.ApproversMaster,
+      Select: APPROVERS_SELECT,
+      Expand: APPROVERS_EXPAND,
+      Filter: [
+        {
+          FilterKey: "IsDelete",
+          FilterValue: "false",
+          Operator: "eq",
+        },
+        {
+          FilterKey: "System/Title",
+          FilterValue: Config.NpdApproverSystems.NewProductDevelopment,
+          Operator: "eq",
+        },
+      ],
+      Topcount: 5000,
+    })) as Record<string, unknown>[];
 
     for (const row of rows) {
-      if (
-        row.IsDelete === true ||
-        row.IsDelete === "Yes" ||
-        row.IsDeleted === true ||
-        row.IsDeleted === "Yes"
-      ) {
-        continue;
-      }
-
       if (lookupTitlesInclude(row.Role, Config.Roles.Consultant)) {
         const users = row.Users ?? row.User;
         if (Array.isArray(users) && users.length > 0) {
@@ -295,7 +312,7 @@ export async function sendMaterialGroupSubmitNotification(
     introText:
       "A new Material Group request has been submitted and requires your review.",
     requestId: params.requestId,
-    status: Config.MaterialGroupStatus.Pending,
+    status: Config.Status.Pending,
     initiatorName: params.initiatorName || params.initiatorEmail || "Initiator",
     submittedDate: params.submittedDate,
     configuredMasters: params.configuredMasters,
@@ -333,8 +350,8 @@ export async function sendMaterialGroupInitiatorNotification(
     return;
   }
 
-  const isRework = params.action === "Rework";
-  const isCompleted = params.action === "Completed";
+  const isRework = params.action === Config.ActionLabels.Rework;
+  const isCompleted = params.action === Config.Status.Completed;
   const greetingName =
     params.initiatorName?.trim() || greetingNameFromEmail(to[0]);
   const loginUrl = isRework
@@ -362,10 +379,10 @@ export async function sendMaterialGroupInitiatorNotification(
     introText,
     requestId: params.requestId,
     status: isRework
-      ? Config.MaterialGroupStatus.Rework
+      ? Config.Status.Rework
       : isCompleted
-        ? Config.MaterialGroupStatus.Completed
-        : Config.MaterialGroupStatus.Rejected,
+        ? Config.Status.Completed
+        : Config.Status.Rejected,
     initiatorName: params.initiatorName || params.initiatorEmail || "Initiator",
     submittedDate: params.submittedDate,
     configuredMasters: params.configuredMasters,

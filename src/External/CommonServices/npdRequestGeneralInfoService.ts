@@ -2,7 +2,7 @@ import {
   Config,
   normalizeNpdMaterialTypeLabel,
   NpdItemDetailsBackup,
-  RequestStatus,
+  Status,
 } from "./Config";
 import type {
   INpdDraftSavePayload,
@@ -43,7 +43,7 @@ import {
   getFirstPendingApproverRole,
   getPendingApproverEmails,
   isMisCoordinatorWorkflowRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
   parseWorkflowJson,
   resolveActorWorkflowRole,
   resolveRequestStatusAfterAction,
@@ -302,8 +302,8 @@ function buildOtherDetailsUpdatePayload(
 export function isDraftOrReworkStatus(status: string): boolean {
   const normalized = status.trim().toLowerCase();
   return (
-    normalized === RequestStatus.Draft.toLowerCase() ||
-    normalized === RequestStatus.Rework.toLowerCase() ||
+    normalized === Status.Draft.toLowerCase() ||
+    normalized === Status.Rework.toLowerCase() ||
     normalized === "in rework"
   );
 }
@@ -311,7 +311,7 @@ export function isDraftOrReworkStatus(status: string): boolean {
 function resolveDraftSaveStatus(): string {
   // Save Draft always stores Draft — including after VH/MIS Rework — so the
   // request stays with the Initiator until they click Resubmit / Submit.
-  return RequestStatus.Draft;
+  return Status.Draft;
 }
 
 function buildItemPayload(
@@ -427,8 +427,8 @@ async function persistHeaderAndItems(
     .toLowerCase();
   const statusChangingToDraft =
     !isNewRequest &&
-    existingStatusLower !== RequestStatus.Draft.toLowerCase() &&
-    status.trim().toLowerCase() === RequestStatus.Draft.toLowerCase();
+    existingStatusLower !== Status.Draft.toLowerCase() &&
+    status.trim().toLowerCase() === Status.Draft.toLowerCase();
   const headerNeedsUpdate =
     isNewRequest ||
     !itemSave?.headerUnchanged ||
@@ -678,7 +678,7 @@ export async function submitNpdRequest(
   };
 
   // --- Validation only (no NPD_Request / Item Details writes) ---
-  // Vertical Head must be validated before any request insert / Pending update.
+  // VH-Marketing Manager must be validated before any request insert / Pending update.
   const workflowSteps = applySubmitWorkflowStatuses(
     await buildNpdDraftWorkflowJson(
       payload.brand.trim(),
@@ -688,14 +688,14 @@ export async function submitNpdRequest(
     ),
   );
   stopIfOffline();
-  const hasVerticalHead = workflowSteps.some(
+  const hasVhMarketingManager = workflowSteps.some(
     (step) =>
-      isVerticalHeadWorkflowRole(step.Role) &&
+      isVhMarketingManagerWorkflowRole(step.Role) &&
       Boolean((step.UserEmail || "").trim()),
   );
-  if (!hasVerticalHead) {
+  if (!hasVhMarketingManager) {
     throw new Error(
-      `${Config.Roles.VerticalHead} is not configured for this brand.`,
+      `${Config.Roles.VhMarketingManager} is not configured for this brand.`,
     );
   }
 
@@ -711,29 +711,29 @@ export async function submitNpdRequest(
 
   // Hold as Draft/Rework while Item Details save. Never Pending until items finish.
   // Prefer in-memory status from the form — avoid an extra NPD_Request GET.
-  let holdingStatus: string = RequestStatus.Draft;
+  let holdingStatus: string = Status.Draft;
   if (payload.id && payload.id > 0) {
     const currentLower = (payload.existingStatus || "").trim().toLowerCase();
     if (
-      currentLower === RequestStatus.Rework.toLowerCase() ||
+      currentLower === Status.Rework.toLowerCase() ||
       currentLower === "in rework"
     ) {
-      holdingStatus = RequestStatus.Rework;
-    } else if (currentLower === RequestStatus.Draft.toLowerCase()) {
-      holdingStatus = RequestStatus.Draft;
+      holdingStatus = Status.Rework;
+    } else if (currentLower === Status.Draft.toLowerCase()) {
+      holdingStatus = Status.Draft;
     } else if (currentLower) {
       // Unexpected status — confirm from list once.
       try {
         const existing = await fetchNpdGeneralInfoById(payload.id);
         const existingLower = (existing.Status || "").trim().toLowerCase();
         if (
-          existingLower === RequestStatus.Rework.toLowerCase() ||
+          existingLower === Status.Rework.toLowerCase() ||
           existingLower === "in rework"
         ) {
-          holdingStatus = RequestStatus.Rework;
+          holdingStatus = Status.Rework;
         }
       } catch {
-        holdingStatus = RequestStatus.Draft;
+        holdingStatus = Status.Draft;
       }
     }
   }
@@ -876,7 +876,7 @@ export async function submitNpdRequest(
     stopIfOffline();
 
     // Promote to Pending only while still online. A dropped connection keeps
-    // Draft/Rework and must not notify the Vertical Head.
+    // Draft/Rework and must not notify the VH-Marketing Manager.
     if (!isBrowserOnline() || isNpdSubmitCancelled(submitToken)) {
       throw new Error(NETWORK_OFFLINE_MESSAGE);
     }
@@ -892,7 +892,7 @@ export async function submitNpdRequest(
       Listname: LIST_NAME(),
       ID: requestId,
       RequestJSON: {
-        [FIELDS.Status]: RequestStatus.Pending,
+        [FIELDS.Status]: Status.Pending,
         [FIELDS.Title]: requestIdTitle,
         [FIELDS.Brand]: payload.brand.trim(),
         [FIELDS.MaterialType]: payload.materialType.trim(),
@@ -957,7 +957,7 @@ export async function submitNpdRequest(
     Brand: payload.brand.trim(),
     MaterialType: payload.materialType.trim(),
     Plant: (payload.plantSource || "").trim(),
-    Status: RequestStatus.Pending,
+    Status: Status.Pending,
     IsDeleted: false,
     WorkFlowJSON: workflowJson,
     WorkflowSteps: workflowSteps,
@@ -1199,29 +1199,29 @@ export async function applyNpdWorkflowAction(params: {
   }
 
   const isMisPostToSap =
-    params.action === "Approve" && isMisCoordinatorWorkflowRole(actorRole);
-  const isVerticalHeadActor = isVerticalHeadWorkflowRole(actorRole);
-  const isVerticalHeadApprove =
-    params.action === "Approve" && isVerticalHeadActor;
+    params.action === Config.ActionLabels.Approve && isMisCoordinatorWorkflowRole(actorRole);
+  const isVhMarketingManagerActor = isVhMarketingManagerWorkflowRole(actorRole);
+  const isVhMarketingManagerApprove =
+    params.action === Config.ActionLabels.Approve && isVhMarketingManagerActor;
   const isMisReject =
-    params.action === "Reject" && isMisCoordinatorWorkflowRole(actorRole);
+    params.action === Config.ActionLabels.Reject && isMisCoordinatorWorkflowRole(actorRole);
   const isMisRework =
-    params.action === "Rework" && isMisCoordinatorWorkflowRole(actorRole);
+    params.action === Config.ActionLabels.Rework && isMisCoordinatorWorkflowRole(actorRole);
 
   // MIS Reject / Rework and VH Reject / Rework: status/workflow only — never
   // touch Item Details. VH Approve and MIS Post to SAP persist Item Details.
   const itemsToPersist =
-    isMisReject || isMisRework || (isVerticalHeadActor && !isVerticalHeadApprove)
+    isMisReject || isMisRework || (isVhMarketingManagerActor && !isVhMarketingManagerApprove)
       ? undefined
       : params.items;
   const itemSavePartial = Boolean(params.itemSavePartial) || isMisRework;
 
   const actionStatus =
-    params.action === "Approve"
-      ? RequestStatus.Approved
-      : params.action === "Reject"
-        ? RequestStatus.Rejected
-        : RequestStatus.Rework;
+    params.action === Config.ActionLabels.Approve
+      ? Status.Approved
+      : params.action === Config.ActionLabels.Reject
+        ? Status.Rejected
+        : Status.Rework;
 
   const updatedSteps = applyApproverActionToWorkflow(
     request.WorkflowSteps,
@@ -1234,7 +1234,7 @@ export async function applyNpdWorkflowAction(params: {
     updatedSteps,
   );
   const willBeFinalApproval =
-    params.action === "Approve" && !getFirstPendingApproverRole(updatedSteps);
+    params.action === Config.ActionLabels.Approve && !getFirstPendingApproverRole(updatedSteps);
 
   // Block Post to SAP before any status / Material Master write when duplicates exist.
   // Only newly added / updated Item Details are checked (targeted CAML) — not every line.
@@ -1262,7 +1262,7 @@ export async function applyNpdWorkflowAction(params: {
   // skipItemDetailsCountSync — count is written with Status below (one PATCH).
   let itemsAlreadySaved = false;
   if (
-    isVerticalHeadApprove &&
+    isVhMarketingManagerApprove &&
     ((params.items && params.items.length > 0) ||
       (params.deletedItemIds && params.deletedItemIds.length > 0))
   ) {
@@ -1352,7 +1352,7 @@ export async function applyNpdWorkflowAction(params: {
   // VH Approve with Item Details changes: write ItemDetailsCount on the same
   // request PATCH (avoids recount fetch + second items(id) update).
   if (
-    isVerticalHeadApprove &&
+    isVhMarketingManagerApprove &&
     itemsAlreadySaved &&
     typeof params.itemDetailsCount === "number" &&
     Number.isFinite(params.itemDetailsCount)
@@ -1435,7 +1435,7 @@ export async function applyNpdWorkflowAction(params: {
   // VH and MIS Reject/Rework: the Status/WorkFlowJSON update above is the
   // only awaited call. Do not re-read NPD_Request.
   let saved = committedFallback;
-  if (!isVerticalHeadActor && !isMisReject && !isMisRework) {
+  if (!isVhMarketingManagerActor && !isMisReject && !isMisRework) {
     try {
       saved = await fetchNpdGeneralInfoById(params.requestId);
     } catch (fetchError) {
@@ -1474,7 +1474,7 @@ export async function applyNpdWorkflowAction(params: {
     const nextPendingRole = getFirstPendingApproverRole(
       requestForNotify.WorkflowSteps,
     );
-    const isFinalApproval = params.action === "Approve" && !nextPendingRole;
+    const isFinalApproval = params.action === Config.ActionLabels.Approve && !nextPendingRole;
 
     // Owner email is only needed for Initiator notifications (Reject / Rework /
     // final Approve). VH Approve → next MIS must not re-read NPD_Request.
@@ -1482,7 +1482,7 @@ export async function applyNpdWorkflowAction(params: {
       params.action !== "Approve" || isFinalApproval;
     if (
       needsOwnerEmailForNotify &&
-      (isVerticalHeadActor || isMisReject || isMisRework) &&
+      (isVhMarketingManagerActor || isMisReject || isMisRework) &&
       !getNpdRequestOwnerEmail(requestForNotify).trim()
     ) {
       try {
@@ -1497,7 +1497,7 @@ export async function applyNpdWorkflowAction(params: {
     let notificationAction: string = params.action;
     let includeActionButtons = false;
 
-    if (params.action === "Approve") {
+    if (params.action === Config.ActionLabels.Approve) {
       if (isFinalApproval) {
         recipients = [getNpdRequestOwnerEmail(requestForNotify)];
         recipientRole = Config.Roles.Initiator;

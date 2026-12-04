@@ -169,7 +169,7 @@ This is a Google AI Studio single-page application prototype. Screens are naviga
 |---|---|
 | Header | App title "NPD Request Tracker", user context |
 | Left Navigation | Collapsible sections: NPD Request, New Material Group, Administration, Analytics & Reports |
-| Active Login Role | Bottom-left role indicator (Initiator, Vertical Head, MIS Coordinator, Consultant, Admin) |
+| Active Login Role | Bottom-left role indicator (Initiator, VH-Marketing Manager, MIS Coordinator, Consultant, Admin) |
 | Content Area | Page header, search/filters, DataTable or form |
 | Status Badges | Draft (neutral), Pending (amber), Rework (light yellow), Approved (green), Rejected (red), Completed (green) |
 
@@ -177,7 +177,7 @@ This is a Google AI Studio single-page application prototype. Screens are naviga
 
 #### NPD Request (role-dependent visibility/actions)
 
-| Screen | Initiator | Vertical Head | MIS Coordinator | Admin |
+| Screen | Initiator | VH-Marketing Manager | MIS Coordinator | Admin |
 |---|---|---|---|---|
 | New NPD Request | Create/Edit | — | — | View all |
 | All Requests | Mapped brands from ApproversMaster | Mapped VH brands | All NPD requests | All |
@@ -236,7 +236,7 @@ This is a Google AI Studio single-page application prototype. Screens are naviga
 - DataTable with search, Status filter, Brand filter, Export (Excel .xlsx)
 - Row actions: Edit (when the user can act), **Workflow** (own column, hidden for Draft; read-only status dialog from `WorkFlowJSON`), View (always read-only). No Delete on request tables. Status for Pending requests shows **Pending with VH** / **Pending with MIS Coordinator** (current pending role). **Current Approver** shows the pending person's name. Workflow Status highlights **only the current pending role** (subtle row background). Empty DataTables show a centered No Requests Found / No Records Found message. Approver steps with empty JSON status display as Pending until they act. View/Edit/Save Draft/Submit/workflow action on the same request in a second tab shows the Editing Restricted popup (BroadcastChannel) when that tab next interacts.
 
-#### 4.4.3 Vertical Head — Request Detail
+#### 4.4.3 VH-Marketing Manager — Request Detail
 
 - Read-only General Information and Item Details
 - Actions: Approve, Rework (with comments), Reject (with comments)
@@ -288,7 +288,7 @@ Each master follows list + create/edit form pattern:
 | MOD-04 | Brand Extension | Admin | Brand Material Extension (plants from ROCA `PlantMaster`) |
 | MOD-05 | Material Master | Admin | Material Master |
 | MOD-06 | NPD — Initiator | Initiator | NPD Request, NPD Item |
-| MOD-07 | NPD — Vertical Head | Vertical Head | NPD Request, NPD Item |
+| MOD-07 | NPD — VH-Marketing Manager | VH-Marketing Manager | NPD Request, NPD Item |
 | MOD-08 | NPD — MIS Coordinator | MIS Coordinator | NPD Request, NPD Item, ROCA `PlantMaster` |
 | MOD-09 | Material Group — Initiator | Initiator | Material Group Request, MG Item |
 | MOD-10 | Material Group — Consultant | Consultant | Material Group Request, MG Item |
@@ -312,14 +312,14 @@ Each master follows list + create/edit form pattern:
 | Role | Description |
 |---|---|
 | **Initiator** | Creates and manages own NPD and Material Group requests |
-| **Vertical Head** | Brand-scoped NPD approval (Approve / Rework / Reject) |
+| **VH-Marketing Manager** | Brand-scoped NPD approval (Approve / Rework / Reject) |
 | **MIS Coordinator** | Post-VH NPD processing, SAP configuration, Post to SAP |
 | **Consultant** | Material Group code finalization and completion |
 | **Admin** | Full master data administration; view all requests |
 
 ### 6.2 Navigation Access Matrix
 
-| Navigation Section | Initiator | Vertical Head | MIS Coordinator | Consultant | Admin |
+| Navigation Section | Initiator | VH-Marketing Manager | MIS Coordinator | Consultant | Admin |
 |---|---|---|---|---|---|
 | NPD Request | ✅ (incl. New + Draft) | ✅ All / Pending / Approved only | ✅ All / Pending / Approved | ❌ | ✅ All Requests only (view all data) |
 | New Material Group | ✅ (incl. New + Draft) | ❌ | ❌ | ✅ All / Pending / Completed only | ✅ All Requests only (view all data) |
@@ -328,7 +328,7 @@ Each master follows list + create/edit form pattern:
 
 ### 6.3 Action Access Matrix (NPD)
 
-| Action | Initiator | Vertical Head | MIS Coordinator |
+| Action | Initiator | VH-Marketing Manager | MIS Coordinator |
 |---|---|---|---|
 | Create / Save Draft | ✅ (own) | ❌ | ❌ |
 | Submit | ✅ (own) | ❌ | ❌ |
@@ -351,7 +351,7 @@ Check Admin SharePoint group membership → **add** Admin role (does not replace
    ↓
 Resolve **all** matching rows from ROCA `ApproversMaster` by Users email (**System/Title required** — blank System ignored)
    ↓
-Collect roles: Initiator | Vertical Head | MIS Coordinator | Consultant (union; scoped by System)
+Collect roles: Initiator | VH-Marketing Manager | MIS Coordinator | Consultant (union; scoped by System)
    ↓
 Store in Redux `appSlice.assignedRoles` + per-role `mappedBrands` + `assignments` (role + system + brands)
    ↓
@@ -364,8 +364,8 @@ Filter navigation, routes, and data queries by the **union** of roles + System +
 2. Cache role resolution per session (`initializeApp` once on mount)
 3. Enforce SharePoint list item-level permissions (not UI-only) using `canViewRequest` / view-scope helpers when querying lists
 4. Prevent unauthorized URL access via `ProtectedRoute`
-5. Brand multi-select scope for Initiator and Vertical Head from ROCA `ApproversMaster`
-6. Multi-role users keep every assigned role — Admin does **not** override Initiator / Vertical Head / other roles, and Admin alone does **not** receive Initiator/Consultant nav items
+5. Brand multi-select scope for Initiator and VH-Marketing Manager from ROCA `ApproversMaster`
+6. Multi-role users keep every assigned role — Admin does **not** override Initiator / VH-Marketing Manager / other roles, and Admin alone does **not** receive Initiator/Consultant nav items
 7. ApproversMaster `System` must be known (`New Product Development` or `New Material Group`). **Consultant** → Material Group module (even if System title is NPD). **Initiator** → both NPD and MG navigation. VH / MIS → NPD only. Blank System rows are skipped (R-SEC03a)
 
 ---
@@ -379,7 +379,7 @@ Filter navigation, routes, and data queries by the **union** of roles + System +
 ```text
 Initiator: Create → Save Draft (optional) → Submit
         ↓
-Vertical Head: Approve | Rework → Initiator | Reject → Closed
+VH-Marketing Manager: Approve | Rework → Initiator | Reject → Closed
         ↓ (on Approve)
 MIS Coordinator: Edit Items + Other Details → Post to SAP | Rework | Reject
         ↓ (on Post to SAP success)
@@ -404,7 +404,7 @@ Status = Completed → New lookup values available in Lookup Master
 |---|---|---|---|---|
 | Draft | Saved, not submitted | Neutral | Initiator | Yes |
 | Pending | In approval pipeline | Amber | None (view-only for Initiator) | No |
-| Approved | Approved by Vertical Head | Green | MIS only (items/SAP) | No |
+| Approved | Approved by VH-Marketing Manager | Green | MIS only (items/SAP) | No |
 | Rework | Returned for modification | Light Yellow | Initiator | Yes |
 | Rejected | Permanently closed | Red | None | **No** |
 | Completed | Fully processed | Green | None | No |
@@ -422,7 +422,7 @@ Use `SPServices.GenerateFormatId(prefix, lastId, padLength)` for consistent form
 
 | Trigger | Flow Action |
 |---|---|
-| NPD Submitted | Assign Vertical Head, set Pending, notify |
+| NPD Submitted | Assign VH-Marketing Manager, set Pending, notify |
 | VH Approved | Route to MIS Coordinator |
 | VH Rework / MIS Rework | Route to Initiator, set Rework |
 | VH Reject / MIS Reject | Set Rejected, close |
@@ -732,7 +732,7 @@ src/
     │   ├── NpdPendingApproval.tsx
     │   ├── NpdApprovedRequests.tsx
     │   ├── NpdDraftRework.tsx
-    │   ├── NpdVerticalHeadDetail.tsx
+    │   ├── NpdVhMarketingManagerDetail.tsx
     │   └── NpdMisCoordinatorDetail.tsx
     ├── materialGroup/
     │   ├── MgAllRequests.tsx
@@ -837,11 +837,11 @@ Material Group Request (Completed) ──► Lookup Master (new values)
 **Storage model:** One SharePoint item per approval step. Multiple items share the same `Title` (Request Type). Example NPD chain (2 steps):
 
 ```text
-Title=NPD Request, CurrentRole=Initiator,      NextRole=Vertical Head
-Title=NPD Request, CurrentRole=Vertical Head,  NextRole=MIS Coordinator
+Title=NPD Request, CurrentRole=Initiator,      NextRole=VH-Marketing Manager
+Title=NPD Request, CurrentRole=VH-Marketing Manager,  NextRole=MIS Coordinator
 ```
 
-**Display:** Group by Request Type; render **Approval Chain** = ordered roles joined with ` → ` (e.g. `Initiator → Vertical Head → MIS Coordinator`).
+**Display:** Group by Request Type; render **Approval Chain** = ordered roles joined with ` → ` (e.g. `Initiator → VH-Marketing Manager → MIS Coordinator`).
 
 **Ordering logic:** `orderWorkflowSteps()` walks from `Config.WorkflowDefaults.NpdStartRole` / `MgStartRole`, matching `CurrentRole` → `NextRole` links sequentially.
 
@@ -901,7 +901,7 @@ Title=NPD Request, CurrentRole=Vertical Head,  NextRole=MIS Coordinator
 | Plant | Single line of text | Plant / Source |
 | Status | Choice | `Draft` on Save; `Pending` on Submit; keep existing Rework / In ReWork on draft update |
 | IsDeleted | Yes/No | Soft delete |
-| WorkFlowJSON | Multiple lines of text | `[{ "Role", "UserEmail", "Status" }, ...]` — sequence from `NPD_WorkflowConfig`; users from ROCA `ApproversMaster` (Vertical Head by Brand; MIS Coordinator all brands; Initiator = current user with Status `""`) |
+| WorkFlowJSON | Multiple lines of text | `[{ "Role", "UserEmail", "Status" }, ...]` — sequence from `NPD_WorkflowConfig`; users from ROCA `ApproversMaster` (VH-Marketing Manager by Brand; MIS Coordinator all brands; Initiator = current user with Status `""`) |
 
 Request ID (`NPD-YYYY-###`, pad 3) remains blank until Submit. Ignore `IsDeleted = true` when sequencing. Item Details persist in `NPD_ItemDetails` via batch insert/update/delete; `RequestGeneralInfoId` looks up `NPD_Request`.
 
@@ -936,7 +936,7 @@ Request ID (`NPD-YYYY-###`, pad 3) remains blank until Submit. Ignore `IsDeleted
 | Title | Text | `{RequestId} - {Action}` |
 | Comments | Note | Required; captured in comment dialog for Rework/Reject |
 | User | Person or Group (multi) | Acting approver(s); persist as `UserId: number[]` |
-| Role | Text | Vertical Head / MIS Coordinator |
+| Role | Text | VH-Marketing Manager / MIS Coordinator |
 | NPDRequest | Lookup → `NPD_Request` | Written as `NPDRequestId` |
 
 ### 12.8 Material Group Request (Header)
@@ -982,10 +982,10 @@ Select includes **`IsDelete`**. Active rows only (`IsDelete` false / empty) via 
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| Approver Role | Lookup/Choice | ✅ | Initiator, Vertical Head, MIS Coordinator, Consultant |
+| Approver Role | Lookup/Choice | ✅ | Initiator, VH-Marketing Manager, MIS Coordinator, Consultant |
 | User Name | Text | ✅ | |
 | Employee ID | Text | ✅ | |
-| Brand | Multi-select | Conditional | Required for Initiator & Vertical Head; hidden for MIS & Consultant |
+| Brand | Multi-select | Conditional | Required for Initiator & VH-Marketing Manager; hidden for MIS & Consultant |
 | IsDelete | Yes/No | | Soft-delete flag — excluded from role/brand/routing reads when true |
 
 ### 12.12 Config.ts Convention
@@ -1020,7 +1020,7 @@ export namespace Config {
 
   export const Roles = {
     Initiator: 'Initiator',
-    VerticalHead: 'Vertical Head',
+    VhMarketingManager: 'VH-Marketing Manager',
     MISCoordinator: 'MIS Coordinator',
     Consultant: 'Consultant',
     Admin: 'Admin',
@@ -1109,7 +1109,7 @@ interface AppState {
     loginName: string;
     employeeId: string;
   } | null;
-  userRole: 'Initiator' | 'Vertical Head' | 'MIS Coordinator' | 'Consultant' | 'Admin' | null;
+  userRole: 'Initiator' | 'VH-Marketing Manager' | 'MIS Coordinator' | 'Consultant' | 'Admin' | null;
   mappedBrands: string[];           // From Approver Configuration
   error: string | null;
   toast: { severity: 'success' | 'info' | 'warn' | 'error'; summary: string; detail: string } | null;
@@ -1171,7 +1171,7 @@ interface NpdState {
 - `fetchNpdRequestById(id)`
 - `saveNpdDraft({ header, items })`
 - `submitNpdRequest({ header, items })`
-- `verticalHeadAction({ id, action, comments })`
+- `applyNpdWorkflowAction({ id, action, comments })`
 - `misCoordinatorAction({ id, action, header, items, sapDetails, comments })`
 - `deleteNpdDraft(id)`
 
@@ -1360,7 +1360,7 @@ setupSP(this._sp);
 | `/npd/approved` | NpdApprovedRequests | All (scoped) |
 | `/npd/draft-rework` | NpdDraftRework | Initiator |
 | `/npd/:id/view` | NpdDetailView | All (scoped) |
-| `/npd/:id/approve` | NpdVerticalHeadDetail | Vertical Head |
+| `/npd/:id/approve` | NpdVhMarketingManagerDetail | VH-Marketing Manager |
 | `/npd/:id/mis` | NpdMisCoordinatorDetail | MIS Coordinator |
 | `/mg/new` | MgNewRequestForm | Initiator |
 | `/mg/all` | MgAllRequests | Initiator, Consultant, Admin |
@@ -1512,7 +1512,7 @@ Refresh Approved/All Requests
 ### 18.2 Security Rules
 
 1. Initiator can only read/write **own** requests (unless Admin).
-2. Vertical Head sees only **mapped brand** requests.
+2. VH-Marketing Manager sees only **mapped brand** requests.
 3. MIS Coordinator sees **assigned** requests post-VH approval.
 4. Consultant sees **assigned** Material Group requests.
 5. Admin has read-all; write on master lists only.
@@ -1743,7 +1743,7 @@ npm run clean      # clean output
 | **Phase 1 — Foundation** | SPFx setup ✅, PrimeReact styles ✅, SP init ✅, Redux store, AppShell, routing, role service, common components | Section 10–11 |
 | **Phase 2 — Administration** | All master list screens + CRUD | Section 12, wireframe admin |
 | **Phase 3 — NPD Initiator** | New Request form, All/Pending/Approved/Draft views | Section 4.4, 7.1 |
-| **Phase 4 — Vertical Head** | Approval screens + actions | Section 6.3, 7.1 |
+| **Phase 4 — VH-Marketing Manager** | Approval screens + actions | Section 6.3, 7.1 |
 | **Phase 5 — MIS Coordinator** | SAP details, Post to SAP, editable items | Section 8 |
 | **Phase 6 — Material Group** | Initiator + Consultant flows | Section 7.2 |
 | **Phase 7 — Automation** | Power Automate, SAP, Material Master population, email | Section 7.5, 8 |

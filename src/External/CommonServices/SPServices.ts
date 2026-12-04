@@ -121,8 +121,46 @@ const SPDeleteItem = async (params: ISPList): Promise<string> => {
     .recycle();
 };
 
+function readField(row: Record<string, unknown>, field: string): unknown {
+  if (field in row) {
+    return row[field];
+  }
+  if (field.toLowerCase() === "id") {
+    return row.Id ?? row.ID;
+  }
+  return undefined;
+}
+
+function sortReadRows(
+  rows: Record<string, unknown>[],
+  orderBy: string,
+  ascending: boolean,
+): Record<string, unknown>[] {
+  const dir = ascending ? 1 : -1;
+  return rows.slice().sort((left, right) => {
+    const a = readField(left, orderBy);
+    const b = readField(right, orderBy);
+    if (a == null && b == null) {
+      return 0;
+    }
+    if (a == null) {
+      return -1 * dir;
+    }
+    if (b == null) {
+      return 1 * dir;
+    }
+    if (typeof a === "number" && typeof b === "number") {
+      return (a - b) * dir;
+    }
+    return String(a).localeCompare(String(b)) * dir;
+  });
+}
+
 const SPReadItems = async (params: IListItems): Promise<[]> => {
   params = formatInputs(params);
+  const requested = Number(params.Topcount) || 5000;
+  const pageCap = Math.min(requested, 5000);
+
   const filterValue: string = formatFilterValue(
     params.Filter || [],
     params.FilterCondition ? params.FilterCondition : "",
@@ -149,9 +187,31 @@ const SPReadItems = async (params: IListItems): Promise<[]> => {
     }
   }
 
-  return (await query
-    .top(params.Topcount || 0)
-    .orderBy(params.Orderby || "ID", params.Orderbydecorasc)()) as [];
+  const firstPage = (await query
+    .top(pageCap)
+    .orderBy(params.Orderby || "ID", params.Orderbydecorasc)()) as Record<
+    string,
+    unknown
+  >[];
+
+  // Lists at or under one page keep the SharePoint order from this request.
+  if (requested < 5000 || firstPage.length < 5000) {
+    return firstPage as [];
+  }
+
+  const allRows = await SPReadItemsPaged({
+    ...params,
+    PageSize: 5000,
+  });
+  if (allRows.length <= firstPage.length) {
+    return firstPage as [];
+  }
+
+  return sortReadRows(
+    allRows,
+    params.Orderby || "ID",
+    params.Orderbydecorasc !== false,
+  ) as [];
 };
 
 /**
@@ -610,16 +670,17 @@ const formatFilterValue = (
           params[i].Operator.toLocaleLowerCase() == "le"
         ) {
           const key = String(params[i].FilterKey || "");
-          const value = String(params[i].FilterValue ?? "");
-          // SharePoint Int32 keys (Id/ID) reject quoted literals: use Id eq 53 not Id eq '53'
-          const isNumericIdKey =
-            /^id$/i.test(key) && /^-?\d+(\.\d+)?$/.test(value.trim());
-          strFilter +=
-            key +
-            " " +
-            params[i].Operator +
-            " " +
-            (isNumericIdKey ? value.trim() : "'" + value + "'");
+          const value = String(params[i].FilterValue ?? "").trim();
+          // SharePoint Int32 keys (Id/ID) reject quoted literals: use Id eq 53 not Id eq '53'.
+          // Boolean columns reject quoted text: use IsDelete eq false, not IsDelete eq 'false'.
+          const isNumericIdKey = /^id$/i.test(key) && /^-?\d+(\.\d+)?$/.test(value);
+          const isBooleanLiteral = /^(true|false)$/i.test(value);
+          const literal = isBooleanLiteral
+            ? value.toLowerCase()
+            : isNumericIdKey
+              ? value
+              : "'" + value + "'";
+          strFilter += key + " " + params[i].Operator + " " + literal;
         } else if (params[i].Operator.toLocaleLowerCase() == "substringof")
           strFilter +=
             params[i].Operator +

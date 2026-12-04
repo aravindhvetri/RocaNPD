@@ -19,7 +19,7 @@ export interface IAppState {
   assignedRoles: string[];
   mappedBrands: string[];
   npdInitiatorBrands: string[];
-  npdVerticalHeadBrands: string[];
+  npdVhMarketingManagerBrands: string[];
   npdMisCoordinatorBrands: string[];
   mgInitiatorBrands: string[];
   mgConsultantBrands: string[];
@@ -46,7 +46,7 @@ const initialState: IAppState = {
   assignedRoles: initialAccess.assignedRoles,
   mappedBrands: initialAccess.mappedBrands,
   npdInitiatorBrands: initialAccess.npdInitiatorBrands,
-  npdVerticalHeadBrands: initialAccess.npdVerticalHeadBrands,
+  npdVhMarketingManagerBrands: initialAccess.npdVhMarketingManagerBrands,
   npdMisCoordinatorBrands: initialAccess.npdMisCoordinatorBrands,
   mgInitiatorBrands: initialAccess.mgInitiatorBrands,
   mgConsultantBrands: initialAccess.mgConsultantBrands,
@@ -61,7 +61,7 @@ function applyAccess(state: IAppState, access: IResolvedUserAccess): void {
   state.assignedRoles = access.assignedRoles;
   state.mappedBrands = access.mappedBrands;
   state.npdInitiatorBrands = access.npdInitiatorBrands;
-  state.npdVerticalHeadBrands = access.npdVerticalHeadBrands;
+  state.npdVhMarketingManagerBrands = access.npdVhMarketingManagerBrands;
   state.npdMisCoordinatorBrands = access.npdMisCoordinatorBrands;
   state.mgInitiatorBrands = access.mgInitiatorBrands;
   state.mgConsultantBrands = access.mgConsultantBrands;
@@ -72,7 +72,7 @@ function applyAccess(state: IAppState, access: IResolvedUserAccess): void {
 function pickPrimaryRole(assignedRoles: string[]): UserRole | null {
   const order: UserRole[] = [
     Config.Roles.Initiator,
-    Config.Roles.VerticalHead,
+    Config.Roles.VhMarketingManager,
     Config.Roles.MisCoordinator,
     Config.Roles.Consultant,
     Config.Roles.Admin,
@@ -147,7 +147,7 @@ export function selectResolvedAccess(state: {
     assignedRoles: app.assignedRoles,
     mappedBrands: app.mappedBrands,
     npdInitiatorBrands: app.npdInitiatorBrands,
-    npdVerticalHeadBrands: app.npdVerticalHeadBrands,
+    npdVhMarketingManagerBrands: app.npdVhMarketingManagerBrands,
     npdMisCoordinatorBrands: app.npdMisCoordinatorBrands,
     mgInitiatorBrands: app.mgInitiatorBrands,
     mgConsultantBrands: app.mgConsultantBrands,

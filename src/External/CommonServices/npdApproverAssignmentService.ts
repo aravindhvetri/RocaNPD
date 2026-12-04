@@ -9,20 +9,10 @@ import {
   normalizeEmail,
   parseSharePointUserIds,
 } from "./personFieldUtils";
-import { APPROVERS_EXPAND, APPROVERS_SELECT } from "./roleService";
-import { ensureApproversMasterRows } from "./rocaApproversMasterCache";
+import { ensureApproversMasterRows } from "./roleService";
+import { isVhMarketingManagerRoleTitle } from "./vhMarketingManagerRole";
 import { requireRocaMasterSiteUrl } from "./rocaSiteUrlResolver";
 import SPServices from "./SPServices";
-
-/** Local VH match (avoids circular import with npdWorkflowJsonService). */
-function isVhMarketingManagerRole(role: string): boolean {
-  const normalized = role.trim().toLowerCase();
-  return (
-    normalized === Config.Roles.VerticalHead.toLowerCase() ||
-    normalized === "vertical head" ||
-    normalized === "vh-marketing manager"
-  );
-}
 
 function uniqueEmails(emails: string[]): string[] {
   const seen = new Set<string>();
@@ -61,10 +51,9 @@ function rowMatchesRole(row: Record<string, unknown>, role: string): boolean {
   if (lookupTitlesInclude(row.Role, role)) {
     return true;
   }
-  // Workflow / ApproversMaster may mix legacy "Vertical Head" with the new title.
-  if (isVhMarketingManagerRole(role)) {
+  if (isVhMarketingManagerRoleTitle(role)) {
     return getLookupTitles(row.Role).some((title) =>
-      isVhMarketingManagerRole(title),
+      isVhMarketingManagerRoleTitle(title),
     );
   }
   return false;
@@ -125,15 +114,9 @@ export async function fetchNpdApproverAssignmentRows(
 }> {
   const rocaSiteUrl = requireRocaMasterSiteUrl(contextSiteUrl);
   const [rows, userEmailById] = await Promise.all([
-    ensureApproversMasterRows(rocaSiteUrl, () =>
-      SPServices.getAnotherSPReadItems({
-        SiteUrl: rocaSiteUrl,
-        Listname: Config.RocaMasterListNames.ApproversMaster,
-        Select: APPROVERS_SELECT,
-        Expand: APPROVERS_EXPAND,
-        Topcount: 5000,
-      }) as Promise<Record<string, unknown>[]>,
-    ).then((cached) => cached.slice() as Record<string, unknown>[]),
+    ensureApproversMasterRows(contextSiteUrl).then(
+      (cached) => cached.slice() as Record<string, unknown>[],
+    ),
     SPServices.getAnotherSPSiteUserEmailMap(rocaSiteUrl).catch(
       () => new Map<number, string>(),
     ),
@@ -167,7 +150,7 @@ export function getEmailsForNpdWorkflowRole(
 
   const brandRows = activeRows.filter((row) => rowMatchesBrand(row, brand));
   if (
-    isVhMarketingManagerRole(role) || brandRows.length
+    isVhMarketingManagerRoleTitle(role) || brandRows.length
   ) {
     return uniqueEmails(
       brandRows.flatMap((row) => collectRowEmails(row, userEmailById)),
@@ -185,7 +168,7 @@ export function getEmailsForNpdWorkflowRole(
 
 /**
  * Current ApproversMaster users for login-time WorkFlowJSON sync.
- * Vertical Head stays brand-scoped. MIS Coordinator and Consultant ignore Brand.
+ * VH-Marketing Manager stays brand-scoped. MIS Coordinator and Consultant ignore Brand.
  * System filter stays New Product Development via the existing row matchers.
  */
 export function getEmailsForNpdApproverSync(

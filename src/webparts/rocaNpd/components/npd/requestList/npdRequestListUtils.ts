@@ -1,14 +1,14 @@
 import {
   Config,
   FieldLabels,
-  RequestStatus,
+  Status,
 } from "../../../../../External/CommonServices/Config";
 import type { INpdWorkflowStepJson } from "../../../../../External/CommonServices/Interface";
 import {
   getFirstPendingApproverRole,
   getFirstPendingApproverStep,
   isMisCoordinatorWorkflowRole,
-  isVerticalHeadWorkflowRole,
+  isVhMarketingManagerWorkflowRole,
 } from "../../../../../External/CommonServices/npdWorkflowJsonService";
 import { resolveNpdWorkflowDisplayName } from "../../../../../External/CommonServices/npdWorkflowStatusView";
 import { normalizeEmail } from "../../../../../External/CommonServices/personFieldUtils";
@@ -65,7 +65,7 @@ export function formatAuditActionDateTime(value?: string): string {
 export function formatNpdStatusLabel(status: string): string {
   const normalized = status.trim().toLowerCase();
   if (
-    normalized === RequestStatus.Rework.toLowerCase() ||
+    normalized === Status.Rework.toLowerCase() ||
     normalized === "in rework"
   ) {
     return FieldLabels.InRework;
@@ -77,10 +77,10 @@ export function formatNpdStatusLabel(status: string): string {
 export function formatNpdPendingWithRole(role: string): string {
   const title = role.trim();
   if (!title) {
-    return RequestStatus.Pending;
+    return Status.Pending;
   }
 
-  if (isVerticalHeadWorkflowRole(title)) {
+  if (isVhMarketingManagerWorkflowRole(title)) {
     return FieldLabels.PendingWithVh;
   }
 
@@ -165,7 +165,7 @@ export function buildNpdListSearchHaystack(item: {
 export function getNpdStatusFilterKey(status: string): string {
   const normalized = status.trim().toLowerCase();
   if (normalized === "in rework") {
-    return RequestStatus.Rework;
+    return Status.Rework;
   }
 
   return status.trim();
@@ -223,13 +223,13 @@ export function matchesNpdBrandFilter(
 export function isApprovedNpdStatus(status: string): boolean {
   const normalized = status.trim().toLowerCase();
   return (
-    normalized === RequestStatus.Approved.toLowerCase() ||
-    normalized === RequestStatus.Completed.toLowerCase()
+    normalized === Status.Approved.toLowerCase() ||
+    normalized === Status.Completed.toLowerCase()
   );
 }
 
-/** True when WorkFlowJSON Vertical Head step Status is Approved. */
-export function hasVerticalHeadApprovedStep(
+/** True when WorkFlowJSON VH-Marketing Manager step Status is Approved. */
+export function hasVhMarketingManagerApprovedStep(
   steps: readonly INpdWorkflowStepJson[] | undefined,
 ): boolean {
   if (!steps?.length) {
@@ -239,7 +239,7 @@ export function hasVerticalHeadApprovedStep(
   const approved = "approved";
   return steps.some(
     (step) =>
-      isVerticalHeadWorkflowRole(step.Role || "") &&
+      isVhMarketingManagerWorkflowRole(step.Role || "") &&
       (step.Status || "").trim().toLowerCase() === approved,
   );
 }
@@ -247,7 +247,7 @@ export function hasVerticalHeadApprovedStep(
 /**
  * Approved Requests list membership.
  * - Initiator / MIS: header Status Approved / Completed.
- * - Vertical Head: also Pending requests VH already approved
+ * - VH-Marketing Manager: also Pending requests VH already approved
  *   (status label stays Pending with MIS Coordinator).
  */
 export function isNpdApprovedListItem(
@@ -261,28 +261,28 @@ export function isNpdApprovedListItem(
     return true;
   }
 
-  if (!isVerticalHeadWorkflowRole(viewRole || "")) {
+  if (!isVhMarketingManagerWorkflowRole(viewRole || "")) {
     return false;
   }
 
   return (
     isPendingNpdStatus(item.Status) &&
-    hasVerticalHeadApprovedStep(item.WorkflowSteps)
+    hasVhMarketingManagerApprovedStep(item.WorkflowSteps)
   );
 }
 
 export function isPendingNpdStatus(status: string): boolean {
-  return status.trim().toLowerCase() === RequestStatus.Pending.toLowerCase();
+  return status.trim().toLowerCase() === Status.Pending.toLowerCase();
 }
 
 export function isDraftNpdStatus(status: string): boolean {
-  return status.trim().toLowerCase() === RequestStatus.Draft.toLowerCase();
+  return status.trim().toLowerCase() === Status.Draft.toLowerCase();
 }
 
 export function isReworkNpdStatus(status: string): boolean {
   const normalized = status.trim().toLowerCase();
   return (
-    normalized === RequestStatus.Rework.toLowerCase() ||
+    normalized === Status.Rework.toLowerCase() ||
     normalized === "in rework"
   );
 }
@@ -294,19 +294,19 @@ export function isDraftOrReworkNpdStatus(status: string): boolean {
 export function getDashboardStatusOptions(): IDropdownOption[] {
   return [
     { label: FieldLabels.AllStatuses, value: ALL_STATUS_VALUE },
-    { label: RequestStatus.Draft, value: RequestStatus.Draft },
-    { label: RequestStatus.Pending, value: RequestStatus.Pending },
-    { label: RequestStatus.Rework, value: RequestStatus.Rework },
-    { label: RequestStatus.Approved, value: RequestStatus.Approved },
-    { label: RequestStatus.Rejected, value: RequestStatus.Rejected },
+    { label: Status.Draft, value: Status.Draft },
+    { label: Status.Pending, value: Status.Pending },
+    { label: Status.Rework, value: Status.Rework },
+    { label: Status.Approved, value: Status.Approved },
+    { label: Status.Rejected, value: Status.Rejected },
   ];
 }
 
 export function getDraftStatusOptions(): IDropdownOption[] {
   return [
     { label: FieldLabels.AllStatuses, value: ALL_STATUS_VALUE },
-    { label: RequestStatus.Draft, value: RequestStatus.Draft },
-    { label: RequestStatus.Rework, value: RequestStatus.Rework },
+    { label: Status.Draft, value: Status.Draft },
+    { label: Status.Rework, value: Status.Rework },
   ];
 }
 
@@ -336,8 +336,8 @@ export function buildStatusFilterOptionsFromData(
     }
 
     const label =
-      key === RequestStatus.Rework.toLowerCase()
-        ? RequestStatus.Rework
+      key === Status.Rework.toLowerCase()
+        ? Status.Rework
         : value;
     presentByKey.set(key, label);
   });
@@ -359,8 +359,8 @@ export function buildStatusFilterOptionsFromData(
     }
 
     const label =
-      key === RequestStatus.Rework.toLowerCase()
-        ? RequestStatus.Rework
+      key === Status.Rework.toLowerCase()
+        ? Status.Rework
         : presentByKey.get(key) ?? value;
 
     return { label, value };

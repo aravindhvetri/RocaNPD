@@ -641,7 +641,7 @@ export const applyNpdWorkflowAction = createAsyncThunk<
         Config.Roles.MisCoordinator.toLowerCase() ||
       Boolean(input.includeOtherDetails);
 
-    if (isMisActor && input.action === "Approve") {
+    if (isMisActor && input.action === Config.ActionLabels.Approve) {
       const profitCenter = (state.npdForm.otherDetails.profitCenter || "").trim();
       if (!profitCenter) {
         return rejectWithValue("Profit Center is required.");
@@ -705,7 +705,7 @@ export const applyNpdWorkflowAction = createAsyncThunk<
           itemDetailsCount: input.itemDetailsCount,
           existingRequest,
           sapProgress:
-            isMisActor && input.action === "Approve"
+            isMisActor && input.action === Config.ActionLabels.Approve
               ? {
                   onStoredItems: (items) => {
                     notifyStoredItemDetails(items);
@@ -785,8 +785,8 @@ export const hydrateNpdRequestForm = createAsyncThunk<
 
     const status = (request.Status || "").trim().toLowerCase();
     const isDraftOrRework =
-      status === Config.RequestStatus.Draft.toLowerCase() ||
-      status === Config.RequestStatus.Rework.toLowerCase() ||
+      status === Config.Status.Draft.toLowerCase() ||
+      status === Config.Status.Rework.toLowerCase() ||
       status === "in rework";
     const expectedCount = Math.max(
       0,

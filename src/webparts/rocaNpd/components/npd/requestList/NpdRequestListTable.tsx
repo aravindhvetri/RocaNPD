@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Config, FieldLabels, RequestStatus } from "../../../../../External/CommonServices/Config";
+import { Config, FieldLabels, Status } from "../../../../../External/CommonServices/Config";
 import type { INpdRequestListItemRow } from "../../../../../External/CommonServices/Interface";
 import { isNpdRequestIdTitle } from "../../../../../External/CommonServices/npdRequestIdService";
 import { npdTabDashboardRoute } from "../../../../../External/CommonServices/npdRequestTabSync";
@@ -33,16 +33,16 @@ export interface INpdRequestListTableProps {
 
 function getStatusClass(status: string): string {
   const normalized = status.trim().toLowerCase();
-  if (normalized === RequestStatus.Approved.toLowerCase()) {
+  if (normalized === Status.Approved.toLowerCase()) {
     return styles.statusApproved;
   }
-  if (normalized === RequestStatus.Pending.toLowerCase()) {
+  if (normalized === Status.Pending.toLowerCase()) {
     return styles.statusPending;
   }
-  if (isDraftOrReworkNpdStatus(status) && normalized !== RequestStatus.Draft.toLowerCase()) {
+  if (isDraftOrReworkNpdStatus(status) && normalized !== Status.Draft.toLowerCase()) {
     return styles.statusRework;
   }
-  if (normalized === RequestStatus.Rejected.toLowerCase()) {
+  if (normalized === Status.Rejected.toLowerCase()) {
     return styles.statusRejected;
   }
   return styles.statusDraft;
@@ -50,13 +50,13 @@ function getStatusClass(status: string): string {
 
 function getStatusIcon(status: string): string | undefined {
   const normalized = status.trim().toLowerCase();
-  if (normalized === RequestStatus.Approved.toLowerCase()) {
+  if (normalized === Status.Approved.toLowerCase()) {
     return "pi pi-check-circle";
   }
-  if (normalized === RequestStatus.Pending.toLowerCase()) {
+  if (normalized === Status.Pending.toLowerCase()) {
     return "pi pi-clock";
   }
-  if (isDraftOrReworkNpdStatus(status) && normalized !== RequestStatus.Draft.toLowerCase()) {
+  if (isDraftOrReworkNpdStatus(status) && normalized !== Status.Draft.toLowerCase()) {
     return "pi pi-exclamation-triangle";
   }
   return undefined;

@@ -178,14 +178,17 @@ export function parseNpdApproverMailAction(
   value: string | null,
 ): NpdWorkflowAction | null {
   const normalized = (value || "").trim().toLowerCase();
-  if (normalized === "approve") {
-    return "Approve";
+  if (normalized === Config.ActionLabels.Approve.toLowerCase()) {
+    return Config.ActionLabels.Approve;
   }
-  if (normalized === "reject") {
-    return "Reject";
+  if (normalized === Config.ActionLabels.Reject.toLowerCase()) {
+    return Config.ActionLabels.Reject;
   }
-  if (normalized === "rework" || normalized === "re-work") {
-    return "Rework";
+  if (
+    normalized === Config.ActionLabels.Rework.toLowerCase() ||
+    normalized === "re-work"
+  ) {
+    return Config.ActionLabels.Rework;
   }
   return null;
 }

@@ -12,16 +12,10 @@ import {
   approversRowMatchesEmail,
   resolveLoginEmail,
 } from "./personFieldUtils";
-import {
-  ensureApproversMasterRows,
-  getCachedApproversMasterRows,
-} from "./rocaApproversMasterCache";
+import { getCachedApproversMasterRows } from "./rocaApproversMasterCache";
+import { ensureApproversMasterRows } from "./roleService";
 import { requireRocaMasterSiteUrl } from "./rocaSiteUrlResolver";
 import SPServices from "./SPServices";
-
-const APPROVERS_SELECT =
-  "Id,IsDelete,System/Title,Role/Title,Brand/Title,Users/Id,Users/Title,Users/EMail";
-const APPROVERS_EXPAND = "System,Role,Brand,Users";
 
 function isActivePlantValue(value: unknown): boolean {
   if (value === true || value === 1) {
@@ -33,6 +27,12 @@ function isActivePlantValue(value: unknown): boolean {
     .toLowerCase();
 
   return normalized === "yes" || normalized === "true" || normalized === "1";
+}
+
+function isNpdInitiatorRole(roleValue: unknown): boolean {
+  return getLookupTitles(roleValue).some((title) =>
+    title.trim().toLowerCase().includes("initiator"),
+  );
 }
 
 function isSystemMatchingNpd(systemValue: unknown): boolean {
@@ -71,11 +71,7 @@ function mapDistinctBrandOptions(
       return;
     }
 
-    const roleTitles = getLookupTitles(row.Role);
-    const isInitiator = roleTitles.some((t) =>
-      t.trim().toLowerCase().includes("initiator"),
-    );
-    if (!isInitiator) {
+    if (!isNpdInitiatorRole(row.Role)) {
       return;
     }
 
@@ -112,11 +108,7 @@ function mapAllNpdInitiatorBrandOptions(
     if (!isSystemMatchingNpd(row.System)) {
       return;
     }
-    const roleTitles = getLookupTitles(row.Role);
-    const isInitiator = roleTitles.some((t) =>
-      t.trim().toLowerCase().includes("initiator"),
-    );
-    if (!isInitiator) {
+    if (!isNpdInitiatorRole(row.Role)) {
       return;
     }
     getLookupTitles(row.Brand).forEach((title) => {
@@ -152,16 +144,7 @@ export function getAllNpdInitiatorBrandOptionsFromCache(
 export async function fetchAllNpdInitiatorBrandOptions(
   contextSiteUrl?: string,
 ): Promise<ISelectOption[]> {
-  const rocaSiteUrl = requireRocaMasterSiteUrl(contextSiteUrl);
-  const rows = await ensureApproversMasterRows(rocaSiteUrl, () =>
-    SPServices.getAnotherSPReadItems({
-      SiteUrl: rocaSiteUrl,
-      Listname: Config.RocaMasterListNames.ApproversMaster,
-      Select: APPROVERS_SELECT,
-      Expand: APPROVERS_EXPAND,
-      Topcount: 5000,
-    }) as Promise<Record<string, unknown>[]>,
-  );
+  const rows = await ensureApproversMasterRows(contextSiteUrl);
   return mapAllNpdInitiatorBrandOptions(rows);
 }
 
@@ -178,15 +161,7 @@ export async function fetchInitiatorBrandOptions(
   }
 
   const [rows, userEmailById] = await Promise.all([
-    ensureApproversMasterRows(rocaSiteUrl, () =>
-      SPServices.getAnotherSPReadItems({
-        SiteUrl: rocaSiteUrl,
-        Listname: Config.RocaMasterListNames.ApproversMaster,
-        Select: APPROVERS_SELECT,
-        Expand: APPROVERS_EXPAND,
-        Topcount: 5000,
-      }) as Promise<Record<string, unknown>[]>,
-    ),
+    ensureApproversMasterRows(contextSiteUrl),
     SPServices.getAnotherSPSiteUserEmailMap(rocaSiteUrl).catch(
       () => new Map<number, string>(),
     ),

@@ -53,7 +53,6 @@ export const fetchMaterialGroupConfigsThunk = createAsyncThunk<
 export const saveMaterialGroupDraftThunk = createAsyncThunk<
   {
     id: number;
-    guid: string;
     requestsJson: string;
     configLookupIds: number[];
   },
@@ -84,7 +83,6 @@ export const saveMaterialGroupDraftThunk = createAsyncThunk<
     return await raceWithBrowserOffline(
       materialGroupService.saveMaterialGroupDraft({
         id: targetId && targetId > 0 ? targetId : undefined,
-        guid: currentGuid || undefined,
         selectedConfigIds,
         entriesByConfigId,
         actorEmail: appState.userEmail,
@@ -101,7 +99,7 @@ export const saveMaterialGroupDraftThunk = createAsyncThunk<
 });
 
 export const submitMaterialGroupRequestThunk = createAsyncThunk<
-  { id: number; guid: string; requestId: string },
+  { id: number; requestId: string },
   string | { comments?: string } | void,
   { rejectValue: string; state: RootState }
 >("materialGroup/submitRequest", async (arg, { getState, rejectWithValue }) => {
@@ -161,7 +159,6 @@ export const submitMaterialGroupRequestThunk = createAsyncThunk<
     return await raceWithBrowserOffline(
       materialGroupService.submitMaterialGroupRequest({
         id: targetId && targetId > 0 ? targetId : undefined,
-        guid: currentGuid || undefined,
         selectedConfigIds,
         entriesByConfigId,
         actorEmail: appState.userEmail,
@@ -204,10 +201,6 @@ export const fetchMaterialGroupRequestByIdThunk = createAsyncThunk<
   },
 );
 
-// Backward-compatible alias
-export const fetchMaterialGroupRequestByGuidThunk =
-  fetchMaterialGroupRequestByIdThunk;
-
 export const fetchGroupedMaterialGroupRequestsThunk = createAsyncThunk<
   IMaterialGroupGroupedRequest[],
   | {
@@ -234,7 +227,6 @@ export const fetchGroupedMaterialGroupRequestsThunk = createAsyncThunk<
 
 export interface IConsultantActionThunkParams {
   id?: number;
-  guid?: string;
   action: "Completed" | "Rework" | "Rejected";
   comments: string;
   entriesByConfigId?: Record<number, IMaterialGroupEntryRow[]>;
@@ -262,7 +254,7 @@ export const consultantActionMaterialGroupThunk = createAsyncThunk<
     const assignedRoles = getState().app.assignedRoles || [];
     const rolePriority = [
       Config.Roles.Consultant,
-      Config.Roles.VerticalHead,
+      Config.Roles.VhMarketingManager,
       Config.Roles.MisCoordinator,
     ];
     const actorRole =

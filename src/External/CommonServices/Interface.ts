@@ -331,7 +331,7 @@ export interface IResolvedUserAccess {
   assignedRoles: string[];
   mappedBrands: string[];
   npdInitiatorBrands: string[];
-  npdVerticalHeadBrands: string[];
+  npdVhMarketingManagerBrands: string[];
   npdMisCoordinatorBrands: string[];
   mgInitiatorBrands: string[];
   mgConsultantBrands: string[];
@@ -469,7 +469,6 @@ export interface IMaterialGroupItem {
         Id: number;
         Title: string;
       }>;
-  GUID?: string;
   Status: string;
   Initiator?: {
     Id: number;
@@ -489,7 +488,6 @@ export interface IMaterialGroupItem {
 /** Request row for Material Group requests table. */
 export interface IMaterialGroupGroupedRequest extends Record<string, unknown> {
   id: number;
-  guid?: string;
   requestId: string;
   configuredMasters: string[];
   configuredMasterIds: number[];
@@ -504,10 +502,9 @@ export interface IMaterialGroupGroupedRequest extends Record<string, unknown> {
   items?: IMaterialGroupItem[];
 }
 
-/** Payload for hydrating Material Group Form from SharePoint by ID or GUID */
+/** Payload for hydrating Material Group Form from SharePoint by list item ID */
 export interface IMaterialGroupHydratePayload {
   id?: number;
-  guid?: string;
   requestId: string;
   status: string;
   selectedConfigIds: number[];

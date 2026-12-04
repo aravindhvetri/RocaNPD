@@ -242,7 +242,7 @@ const MaterialGroupTable: React.FC<IMaterialGroupTableProps> = ({
         style: { width: "7rem", minWidth: "7rem" },
         body: (row) => (
           <Tag
-            value={row.status || "Draft"}
+            value={row.status || Config.Status.Draft}
             className={getStatusClass(row.status)}
           />
         ),

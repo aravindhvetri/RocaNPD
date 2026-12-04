@@ -2,7 +2,7 @@ import * as React from "react";
 import {
   Config,
   FieldLabels,
-  RequestStatus,
+  Status,
 } from "../../../../../External/CommonServices/Config";
 import type {
   INpdApproverCommentRow,
@@ -99,7 +99,7 @@ function isCompletedApproverAuditAction(status: string): boolean {
  * True when NPD_ApproverComments already has an action for this workflow step
  * in the current cycle (after last Initiated / Resubmit).
  *
- * Match by Role only — the same person can be Vertical Head and later MIS
+ * Match by Role only — the same person can be VH-Marketing Manager and later MIS
  * Coordinator; email-only matching incorrectly hides the MIS Pending row.
  */
 function hasCommentForPendingStep(
@@ -152,7 +152,7 @@ function buildPendingAuditRows(
 
     pendingRows.push({
       id: -1 - index,
-      status: RequestStatus.Pending,
+      status: Status.Pending,
       actionedBy: actionedBy || "—",
       actionedByEmail: email || undefined,
       role,
@@ -176,7 +176,7 @@ const NpdAuditLogTable: React.FC<INpdAuditLogTableProps> = ({
     // After VH/MIS Rework, Status stays Rework until Initiator Resubmit —
     // do not show "Pending with MIS/VH" until then.
     const allowPendingPlaceholders =
-      normalizedStatus === RequestStatus.Pending.toLowerCase();
+      normalizedStatus === Status.Pending.toLowerCase();
 
     if (!allowPendingPlaceholders || !workflowSteps.length) {
       return chronological;

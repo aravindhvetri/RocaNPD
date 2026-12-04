@@ -1,4 +1,4 @@
-import { RequestStatus } from "./Config";
+import { Status } from "./Config";
 
 /**
  * Status values for list filter ordering — derived from Config (no SharePoint
@@ -7,12 +7,12 @@ import { RequestStatus } from "./Config";
  */
 export function getNpdRequestStatusChoiceCatalog(): string[] {
   return [
-    RequestStatus.Draft,
-    RequestStatus.Pending,
-    RequestStatus.Rework,
-    RequestStatus.Approved,
-    RequestStatus.Rejected,
-    RequestStatus.Completed,
+    Status.Draft,
+    Status.Pending,
+    Status.Rework,
+    Status.Approved,
+    Status.Rejected,
+    Status.Completed,
   ];
 }
 

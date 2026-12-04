@@ -40,9 +40,10 @@ function errorText(error: unknown): string {
 
 /**
  * Posts each Item Details line with SAP=false to createZMatMast.
- * On success, sets that line's NPD_ItemDetails.SAP = true.
+ * A successful SAP response sets that line's NPD_ItemDetails.SAP = true.
+ * A rejected row stays SAP=false and the remaining lines are still sent.
  * Material Master is written once after every persistable line is SAP=true —
- * never mid-batch when a later line fails.
+ * never while any line is still SAP=false.
  * Retry skips SAP=true lines; progress total is remaining SAP=false count only.
  * Network loss fails immediately. Reconnecting does not resume this batch.
  */
@@ -101,6 +102,8 @@ export async function postItemDetailsToSap(
     throw new Error(NETWORK_OFFLINE_MESSAGE);
   }
 
+  const rowFailures: string[] = [];
+
   try {
     for (const item of sapTargets) {
       // Do not start the next line after offline, even if the network is back.
@@ -119,7 +122,7 @@ export async function postItemDetailsToSap(
       try {
         const row = buildRow(item);
         const responseText = await deps.postRow(row);
-        // Reads sapData[].STATUS / MESSAGE — STATUS False stops the batch here.
+        // Reads sapData[].STATUS / MESSAGE. STATUS False leaves this line pending.
         deps.assertSuccess(responseText, label);
         await deps.markPosted(item.sharePointId);
         item.sapPosted = true;
@@ -129,14 +132,14 @@ export async function postItemDetailsToSap(
           throw new Error(NETWORK_OFFLINE_MESSAGE);
         }
       } catch (error) {
-        // Stop immediately — do not process remaining records or Material Master.
+        // Network loss still stops the batch. A rejected SAP row stays pending.
         if (isNetworkError(error) || shouldStop()) {
           throw error instanceof Error
             ? error
             : new Error(NETWORK_OFFLINE_MESSAGE);
         }
         const detail = errorText(error);
-        throw new Error(
+        rowFailures.push(
           detail.toLowerCase().includes(label.toLowerCase())
             ? detail
             : `${label}: ${detail}`,
@@ -144,10 +147,13 @@ export async function postItemDetailsToSap(
       }
     }
 
-    // All SAP=false lines succeeded (or none remained). One Material Master write.
     if (shouldStop()) {
       throw new Error(NETWORK_OFFLINE_MESSAGE);
     }
+    if (rowFailures.length) {
+      throw new Error(rowFailures[0]);
+    }
+    // All SAP=false lines succeeded (or none remained). One Material Master write.
     if (persistable.length) {
       await deps.insertMaster(persistable);
     }

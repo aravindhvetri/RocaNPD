@@ -76,18 +76,18 @@ export interface IMaterialMasterColumnDef {
 }
 
 export const MATERIAL_MASTER_CATALOG_COLUMNS: IMaterialMasterColumnDef[] = [
-  {
-    field: "RocaGlobalCode",
-    header: FieldLabels.RocaGlobalCode,
-    minWidth: "10rem",
-  },
   { field: "MaterialCode", header: FieldLabels.MaterialCode, minWidth: "8rem" },
-  { field: "MaterialType", header: FieldLabels.MaterialType, minWidth: "8rem" },
   {
     field: "MaterialDescription",
     header: FieldLabels.MaterialDescription,
     minWidth: "12rem",
   },
+  {
+    field: "RocaGlobalCode",
+    header: FieldLabels.RocaGlobalCode,
+    minWidth: "10rem",
+  },
+  { field: "MaterialType", header: FieldLabels.MaterialType, minWidth: "8rem" },
   { field: "BrandCode", header: "Brand Code", minWidth: "7rem" },
   { field: "Brand", header: FieldLabels.Brand, minWidth: "7rem" },
   {
@@ -1013,12 +1013,15 @@ export async function validateItemsAgainstMaterialMaster(
   items: Array<{
     materialCode?: string;
     materialDescription?: string;
+    /** 1-based Item Details grid row. Falls back to the array index. */
+    line?: number;
   }>,
   options?: { excludeRequestId?: number },
 ): Promise<string[]> {
   const filled = items
     .map((item, index) => ({
-      line: index + 1,
+      line:
+        typeof item.line === "number" && item.line > 0 ? item.line : index + 1,
       materialCode: String(item.materialCode ?? ""),
       // materialDescription: String(item.materialDescription ?? ""),
     }))
