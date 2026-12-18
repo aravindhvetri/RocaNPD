@@ -43,7 +43,7 @@ export function resolveRocaMasterSiteUrl(currentSiteUrl?: string): string {
     return "https://rocasanitario.sharepoint.com/sites/RINMASTERDEV";
   }
 
-  if (mappingHaystack.includes("rinpd")) {
+  if (mappingHaystack.includes("rinnpd")) {
     return "https://rocasanitario.sharepoint.com/sites/RBPPLWOW";
   }
 

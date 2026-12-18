@@ -217,10 +217,29 @@ assert.equal(
   resolveSapMaterialMasterApiUrl("https://rocasanitario.sharepoint.com/sites/RINMASTERDEV"),
   SapMaterialMasterApi.DevelopmentUrl,
 );
-assert.equal(isSapMaterialMasterProductionSite("https://rocasanitario.sharepoint.com/sites/rinpd"), true);
-assert.throws(
-  () => resolveSapMaterialMasterApiUrl("https://rocasanitario.sharepoint.com/sites/rinpd"),
-  /Production SAP Material Master API URL is not configured/,
+assert.equal(
+  isSapMaterialMasterProductionSite(
+    "https://rocasanitario.sharepoint.com/sites/RINNPDDEV",
+  ),
+  false,
+);
+assert.equal(
+  resolveSapMaterialMasterApiUrl(
+    "https://rocasanitario.sharepoint.com/sites/RINNPDDEV",
+  ),
+  SapMaterialMasterApi.DevelopmentUrl,
+);
+assert.equal(
+  isSapMaterialMasterProductionSite(
+    "https://rocasanitario.sharepoint.com/sites/RINNPD",
+  ),
+  true,
+);
+assert.equal(
+  resolveSapMaterialMasterApiUrl(
+    "https://rocasanitario.sharepoint.com/sites/RINNPD",
+  ),
+  SapMaterialMasterApi.ProductionUrl,
 );
 
 async function runFlow(): Promise<void> {

@@ -56,7 +56,7 @@ const BRAND_PW = ["PW", "Parryware", "Paryware"];
 const BRAND_JP = ["JP", "Johnson", "Johnson Pedder"];
 const BRAND_PARRYWARE_OR_JP = [...BRAND_PW, ...BRAND_JP];
 const BRAND_ROCA = ["ROCA", "Roca"];
-const BRAND_ARMANI = ["Armani"];
+const BRAND_ARMANI = ["Armani Roca"];
 const BRAND_LAUFEN = ["Laufen", "laufen"];
 
 function isFert(materialType: string | null | undefined): boolean {

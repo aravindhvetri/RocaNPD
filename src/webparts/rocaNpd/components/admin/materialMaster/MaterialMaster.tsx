@@ -191,7 +191,9 @@ const MaterialMaster: React.FC = () => {
         <MasterTablePanel>
           <MaterialMasterTable
             rows={filteredRows}
-            columns={visibleColumns}
+            columns={visibleColumns.filter(
+              (column) => column.field !== "Created",
+            )}
             loading={false}
           />
         </MasterTablePanel>

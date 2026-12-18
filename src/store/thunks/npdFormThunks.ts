@@ -325,14 +325,17 @@ async function fetchPlantMasterSapDetailsWithRetry(
  */
 export const populateNpdOtherDetails = createAsyncThunk<
   { otherDetails: INpdOtherDetails; profitCenterOptions: ISelectOption[] },
-  void,
+  { refreshMaterialExtension?: boolean } | void,
   { rejectValue: string; state: RootState }
->("npdForm/populateOtherDetails", async (_, { getState, rejectWithValue }) => {
+>(
+  "npdForm/populateOtherDetails",
+  async (options, { getState, rejectWithValue }) => {
   try {
     const state = getState();
     const { brand, materialType, plantSource } = state.npdForm.generalInfo;
     const existing = state.npdForm.otherDetails;
     const siteUrl = state.app.siteUrl || undefined;
+    const refreshMaterialExtension = Boolean(options?.refreshMaterialExtension);
     const hasSavedOtherDetails =
       npdOtherDetailsService.otherDetailsHaveSavedValues(existing);
 
@@ -362,15 +365,24 @@ export const populateNpdOtherDetails = createAsyncThunk<
       hasPlantMasterDerivedFields(existing) &&
       samePlantCode
     ) {
-      const profitCenterOptions = await npdOtherDetailsService
-        .fetchProfitCenterOptions()
-        .catch(() => []);
+      const [profitCenterOptions, refreshedMaterialExtension] =
+        await Promise.all([
+          npdOtherDetailsService.fetchProfitCenterOptions().catch(() => []),
+          refreshMaterialExtension
+            ? npdOtherDetailsService
+                .fetchMaterialExtensionForBrand(brand)
+                .catch(() => "")
+            : Promise.resolve(undefined),
+        ]);
       return {
         otherDetails: {
           ...existing,
           plantCode,
           valuationClass,
           impGroup,
+          ...(refreshMaterialExtension
+            ? { materialExtension: refreshedMaterialExtension ?? "" }
+            : {}),
         },
         profitCenterOptions,
       };
@@ -395,7 +407,9 @@ export const populateNpdOtherDetails = createAsyncThunk<
       materialExtension,
       existing: {
         profitCenter: existing.profitCenter,
-        materialExtension: existing.materialExtension,
+        materialExtension: refreshMaterialExtension
+          ? ""
+          : existing.materialExtension,
       },
       preserveEditableFields: false,
     });
