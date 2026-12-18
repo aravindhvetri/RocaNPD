@@ -8,19 +8,19 @@ function environmentHaystack(contextSiteUrl?: string): string {
 }
 
 /**
- * Production is the RINPD / RBPPLWOW site. `rinnpddev` is development and must be checked first.
+ * Production is the RINNPD site. `rinnpddev` is development and must be checked first.
  */
 export function isSapMaterialMasterProductionSite(contextSiteUrl?: string): boolean {
   const haystack = environmentHaystack(contextSiteUrl);
   if (haystack.includes("rinnpddev") || haystack.includes("chandrudemo")) {
     return false;
   }
-  return haystack.includes("rinpd");
+  return haystack.includes("rinnpd");
 }
 
 /**
  * Development uses {@link SapMaterialMasterApi.DevelopmentUrl}.
- * Production uses {@link SapMaterialMasterApi.ProductionUrl} and fails until the client supplies it.
+ * Production uses {@link SapMaterialMasterApi.ProductionUrl}.
  */
 export function resolveSapMaterialMasterApiUrl(contextSiteUrl?: string): string {
   if (isSapMaterialMasterProductionSite(contextSiteUrl)) {

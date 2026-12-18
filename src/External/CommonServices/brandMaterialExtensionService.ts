@@ -46,6 +46,32 @@ export async function fetchActiveBrandMaterialExtensions(): Promise<
   return rows.map(mapBrandMaterialExtension).filter(isActiveRecord);
 }
 
+/** One active Brand Extension row for the selected Brand title. */
+export async function fetchBrandMaterialExtensionByBrand(
+  brand: string,
+): Promise<IBrandMaterialExtension | null> {
+  const brandTitle = brand.trim();
+  if (!brandTitle) {
+    return null;
+  }
+
+  const rows = (await SPServices.SPReadItems({
+    Listname: LIST_NAME(),
+    Select: SELECT_FIELDS,
+    Filter: [
+      ...getActiveRecordFilters(),
+      {
+        FilterKey: Config.FieldNames.BrandMaterialExtension.Title,
+        FilterValue: brandTitle.replace(/'/g, "''"),
+        Operator: "eq",
+      },
+    ],
+    Topcount: 1,
+  })) as Record<string, unknown>[];
+
+  return rows.map(mapBrandMaterialExtension).find(isActiveRecord) ?? null;
+}
+
 /**
  * Re-reads SharePoint before create/edit so multi-tab stale Redux cannot
  * insert a second Brand Material Extension for the same Brand.

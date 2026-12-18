@@ -440,18 +440,32 @@ export function useNpdRequestFormController(
     npdForm.requestId,
   ]);
 
+  const materialExtensionBrandRef = React.useRef<string | null>(null);
+
   React.useEffect(() => {
     if (!showOtherDetails || !recordReady || npdForm.loadStatus === "loading") {
       return;
     }
+    const currentBrand = (npdForm.generalInfo.brand || "").trim();
+    const brandChanged =
+      materialExtensionBrandRef.current !== null &&
+      materialExtensionBrandRef.current !== currentBrand;
+    materialExtensionBrandRef.current = currentBrand;
     if (!npdForm.generalInfo.materialType || !npdForm.generalInfo.plantSource) {
       return;
     }
-    void dispatch(populateNpdOtherDetails());
+    void dispatch(
+      populateNpdOtherDetails(
+        brandChanged && !otherDetailsReadOnly
+          ? { refreshMaterialExtension: true }
+          : undefined,
+      ),
+    );
   }, [
     dispatch,
     showOtherDetails,
     recordReady,
+    otherDetailsReadOnly,
     npdForm.loadStatus,
     npdForm.generalInfo.brand,
     npdForm.generalInfo.materialType,

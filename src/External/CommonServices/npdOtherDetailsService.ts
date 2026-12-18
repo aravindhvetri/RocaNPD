@@ -14,7 +14,7 @@ import type {
   IPlantMasterSapDetails,
   ISelectOption,
 } from "./Interface";
-import { fetchActiveBrandMaterialExtensions } from "./brandMaterialExtensionService";
+import { fetchBrandMaterialExtensionByBrand } from "./brandMaterialExtensionService";
 import { fetchActiveLookups } from "./lookupService";
 import {
   getLookupMatchKeys,
@@ -250,10 +250,7 @@ export async function fetchMaterialExtensionForBrand(
     return "";
   }
 
-  const rows = await fetchActiveBrandMaterialExtensions();
-  const match = rows.find(
-    (row) => row.Brand.trim().toLowerCase() === brandTitle.toLowerCase(),
-  );
+  const match = await fetchBrandMaterialExtensionByBrand(brandTitle);
   return match?.Plant?.trim() || "";
 }
 
