@@ -14,6 +14,7 @@ import MaterialGroupRequestForm from "../materialGroup/newRequest/MaterialGroupR
 import NpdDraftRework from "../npd/draftRework/NpdDraftRework";
 import NpdRequestForm from "../npd/newRequest/NpdRequestForm";
 import NpdRequestDashboard from "../npd/requestList/NpdRequestDashboard";
+import NpdReport from "../reports/NpdReport";
 import ProtectedRoute from "./ProtectedRoute";
 import RoutePlaceholder from "./RoutePlaceholder/RoutePlaceholder";
 import Unauthorized from "./Unauthorized/Unauthorized";
@@ -35,6 +36,7 @@ const IMPLEMENTED_ROUTES: Record<string, React.ReactElement> = {
   "/admin/brand-extension": <BrandMaterialExtensionMaster />,
   "/admin/workflow-config": <WorkflowConfigurationMaster />,
   "/admin/material-master": <MaterialMaster />,
+  "/reports": <NpdReport />,
 };
 
 const AppRoutes: React.FC = () => {

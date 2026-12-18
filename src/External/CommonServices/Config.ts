@@ -108,12 +108,13 @@ export const NpdMisClassTypeDefault = "001";
 
 /**
  * Material Master creation API (`createZMatMast`).
- * Development URL is the client QAS endpoint. Production stays empty until the client provides it.
+ * Development: RINNPDDEV / QAS. Production: RINNPD / PRD.
  */
 export const SapMaterialMasterApi = {
   DevelopmentUrl:
     "https://qasqr.parrywarevendorportal.com/vendorcreation/zMatMast/createZMatMast",
-  ProductionUrl: "",
+  ProductionUrl:
+    "https://prdqr.parrywarevendorportal.com/vendorcreation/zMatMast/createZMatMast",
 } as const;
 
 /** Lookup Type Title used for Profit Center dropdown options. */
@@ -235,7 +236,7 @@ export const ThemeColors = {
 } as const;
 
 export const NpdEmail = {
-  HeaderBackground: "#774dec",
+  HeaderBackground: "#3F51B5",
   HeaderColor: "#ffffff",
   LogoContentId: "rocaLogo",
   LabelBackground: "#f7f3c8",
@@ -678,7 +679,7 @@ export const Config = {
   Navigation: NAV_SECTIONS,
 
   /** Display version shown in the app shell footer. */
-  AppVersion: "V3.2",
+  AppVersion: "V1.0",
 };
 
 export type UserRole = (typeof Config.Roles)[keyof typeof Config.Roles];
