@@ -250,12 +250,12 @@ export function getTradedProductPlantSourceOptions(): ISelectOption[] {
   ];
 }
 
-/** Armani and Laufen always use Traded Products + Imported on a new request. */
+/** Armani Roca and Laufen always use Traded Products + Imported on a new request. */
 export function isArmaniOrLaufenBrand(
   brand: string | null | undefined,
 ): boolean {
   const key = (brand || "").trim().toLowerCase();
-  return key === "armani" || key === "laufen";
+  return key === "armani roca" || key === "laufen";
 }
 
 export function getNpdMaterialTypeOptions(): ISelectOption[] {

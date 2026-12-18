@@ -1236,6 +1236,20 @@ export async function applyNpdWorkflowAction(params: {
   const willBeFinalApproval =
     params.action === Config.ActionLabels.Approve && !getFirstPendingApproverRole(updatedSteps);
 
+  // Other Details are stored on NPD_Request before Material Master validation and SAP.
+  if (isMisPostToSap && params.otherDetails) {
+    await SPServices.SPUpdateItem({
+      Listname: LIST_NAME(),
+      ID: params.requestId,
+      RequestJSON: {
+        [FIELDS.Brand]: (request.Brand || "").trim(),
+        [FIELDS.MaterialType]: (request.MaterialType || "").trim(),
+        [FIELDS.Plant]: (request.Plant || "").trim(),
+        ...buildOtherDetailsUpdatePayload(params.otherDetails),
+      },
+    });
+  }
+
   // Block Post to SAP before any status / Material Master write when duplicates exist.
   // Only newly added / updated Item Details are checked (targeted CAML) — not every line.
   if (isMisPostToSap) {

@@ -67,7 +67,7 @@ const ACTION_ROLES: Record<PermissionAction, UserRole[]> = {
   "mg.rework": [Consultant],
   "mg.reject": [Consultant],
   "admin.manageMasters": [Admin],
-  "reports.view": [Initiator, VhMarketingManager, MisCoordinator, Consultant, Admin],
+  "reports.view": [Initiator, VhMarketingManager, MisCoordinator, Admin],
 };
 
 /**
@@ -90,7 +90,7 @@ export const NAV_ITEM_ALLOWED_ROLES: Record<string, UserRole[]> = {
   "admin-lookup": [Admin],
   "admin-workflow": [Admin],
   "admin-brand": [Admin],
-  reports: [Initiator, VhMarketingManager, MisCoordinator, Consultant, Admin],
+  reports: [Initiator, VhMarketingManager, MisCoordinator, Admin],
 };
 
 const ROUTE_ALLOWED_ROLES: Record<string, UserRole[]> = {
@@ -222,13 +222,6 @@ function roleGrantsAccess(
   }
 
   if (itemOrRouteKey === "reports" || itemOrRouteKey === Config.Routes.Reports) {
-    if (role === Consultant) {
-      return hasSystemRole(
-        access,
-        Consultant,
-        ApproverSystems.NewMaterialGroup,
-      );
-    }
     if (
       role === Initiator ||
       role === VhMarketingManager ||
