@@ -70,6 +70,20 @@ export function lookupValuesMatch(left: string, right: string): boolean {
   return getLookupMatchKeys(left).some((key) => rightKeys.has(key));
 }
 
+/** Text labels first; any label that contains a digit goes last. */
+function compareLookupOptionLabels(
+  left: ISelectOption,
+  right: ISelectOption,
+): number {
+  const leftBottom = /\d/.test(left.label) ? 1 : 0;
+  const rightBottom = /\d/.test(right.label) ? 1 : 0;
+  if (leftBottom !== rightBottom) {
+    return leftBottom - rightBottom;
+  }
+
+  return left.label.localeCompare(right.label);
+}
+
 function getLookupTypeTitle(lookup: ILookup): string {
   return lookup.LookupTypeTitle.trim();
 }
@@ -158,7 +172,7 @@ export function getLookupNameOptionsForType(
     pushLookupOption(options, lookup);
   });
 
-  return options.sort((left, right) => left.label.localeCompare(right.label));
+  return options.sort(compareLookupOptionLabels);
 }
 
 export function buildLookupOptionsByType(
@@ -186,9 +200,7 @@ export function buildLookupOptionsByType(
   });
 
   Object.keys(grouped).forEach((typeKey) => {
-    grouped[typeKey].sort((left, right) =>
-      left.label.localeCompare(right.label),
-    );
+    grouped[typeKey].sort(compareLookupOptionLabels);
   });
 
   return grouped;
